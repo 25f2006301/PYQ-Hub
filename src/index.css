@@ -1,0 +1,106 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-display: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --font-sans: "DM Sans", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    scroll-behavior: smooth;
+  }
+
+  h1, h2, h3, h4 {
+    font-family: var(--font-display);
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Soft luminous ambient mesh backdrop for Light (frosted glass) & Dark modes */
+.bg-ambient-canvas {
+  background-color: #F4F5FA;
+  background-attachment: fixed;
+  background-image:
+    radial-gradient(ellipse 62% 48% at 6% 4%, rgba(99, 102, 241, 0.16), transparent 62%),
+    radial-gradient(ellipse 56% 44% at 94% 6%, rgba(56, 189, 248, 0.16), transparent 60%),
+    radial-gradient(ellipse 54% 46% at 10% 92%, rgba(139, 92, 246, 0.14), transparent 62%),
+    radial-gradient(ellipse 52% 44% at 92% 88%, rgba(251, 146, 60, 0.13), transparent 60%);
+}
+
+.dark .bg-ambient-canvas {
+  background-color: #0B0C10;
+  background-attachment: fixed;
+  background-image:
+    radial-gradient(ellipse 54% 42% at 12% 4%, rgba(99, 102, 241, 0.26), transparent 60%),
+    radial-gradient(ellipse 52% 40% at 94% 4%, rgba(56, 189, 248, 0.24), transparent 58%),
+    radial-gradient(ellipse 52% 40% at 12% 96%, rgba(139, 92, 246, 0.23), transparent 58%),
+    radial-gradient(ellipse 50% 40% at 94% 94%, rgba(251, 146, 60, 0.21), transparent 58%);
+}
+
+/* Subtle custom scrollbars */
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background-color: rgba(148, 163, 184, 0.35);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background-color: rgba(99, 102, 241, 0.45);
+}
+
+.dark ::-webkit-scrollbar-thumb {
+  background-color: rgba(255, 255, 255, 0.16);
+}
+
+.dark ::-webkit-scrollbar-thumb:hover {
+  background-color: rgba(255, 255, 255, 0.30);
+}
+
+/* Smooth circular View Transition for Light <-> Dark theme toggle */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+::view-transition-old(root) {
+  z-index: 1;
+}
+
+::view-transition-new(root) {
+  z-index: 9999;
+  will-change: clip-path;
+}
+
+/* Prevent competing per-element CSS transitions during View Transition capture & playback */
+html.vt-active *,
+html.vt-active *::before,
+html.vt-active *::after {
+  transition: none !important;
+}
+
+/* Smooth fallback transition when View Transitions API is unavailable */
+html.theme-transitioning,
+html.theme-transitioning *,
+html.theme-transitioning *::before,
+html.theme-transitioning *::after {
+  transition:
+    background-color 480ms cubic-bezier(0.65, 0, 0.35, 1),
+    color 420ms cubic-bezier(0.65, 0, 0.35, 1),
+    border-color 480ms cubic-bezier(0.65, 0, 0.35, 1),
+    box-shadow 480ms cubic-bezier(0.65, 0, 0.35, 1) !important;
+}

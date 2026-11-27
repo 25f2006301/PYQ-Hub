@@ -1,0 +1,6 @@
+{
+  "name": "Diploma PYQ Hub",
+  "description": "Centralized IITM BS Diploma previous year question paper archive covering Quiz 1, Quiz 2, and End-Term (FN & AN) papers across every term from Sep 2021 to Sep 2026.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

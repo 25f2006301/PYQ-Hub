@@ -1,0 +1,783 @@
+/**
+ * @license
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+import { useEffect, useMemo, useRef, useState } from "react";
+import { AnimatePresence, MotionConfig, motion } from "motion/react";
+import {
+  BookOpen,
+  Bookmark,
+  CheckCircle2,
+  ChevronRight,
+  Clock,
+  FileSearch,
+  FileText,
+  Layers,
+  LayoutGrid,
+  Menu,
+  Moon,
+  Rows3,
+  Sun,
+} from "lucide-react";
+import {
+  COURSE_MAP,
+  PYQ_RECORDS,
+  TERMS,
+  type CourseTrack,
+  type ExamSlotKey,
+  type TermSeason,
+} from "./data/pyqData";
+import { useTheme } from "./hooks/useTheme";
+import { makePaperKey, useStudyProgress } from "./hooks/useStudyProgress";
+import { Sidebar, type ActiveView } from "./components/Sidebar";
+import { FilterBar, type ExamFilterValue } from "./components/FilterBar";
+import { PapersTable } from "./components/PapersTable";
+import { PapersCardGrid } from "./components/PapersCardGrid";
+import { SubjectsDirectory } from "./components/SubjectsDirectory";
+import { SavedView } from "./components/SavedView";
+import { UpcomingView } from "./components/UpcomingView";
+
+const ALL_SLOTS: ExamSlotKey[] = ["q1", "q2", "q3", "fn", "an"];
+
+const QUICK_TERMS: { label: string; year: number | "all"; term: TermSeason | "all"; tag?: string }[] = [
+  { label: "All Terms", year: "all", term: "all" },
+  { label: "Sep 2026", year: 2026, term: "Sep", tag: "Updating" },
+  { label: "May 2026", year: 2026, term: "May" },
+  { label: "Jan 2026", year: 2026, term: "Jan" },
+  { label: "Sep 2025", year: 2025, term: "Sep" },
+  { label: "May 2025", year: 2025, term: "May" },
+  { label: "Jan 2025", year: 2025, term: "Jan" },
+];
+
+const LATEST_COMPLETED_TERM = TERMS.find((t) => !t.isUpcoming);
+
+export default function App() {
+  const { theme, toggleTheme } = useTheme();
+  const {
+    bookmarks,
+    solved,
+    toggleBookmark,
+    toggleSolved,
+    clearBookmarks,
+    clearSolved,
+  } = useStudyProgress();
+
+  const [activeView, setActiveView] = useState<ActiveView>("papers");
+  const [mobileNavOpen, setMobileNavOpen] = useState(false);
+  const [desktopDisplayMode, setDesktopDisplayMode] = useState<"table" | "cards">("cards");
+
+  // Filters — open on the latest completed term (May 2026, one term before current Sep 2026)
+  const [searchQuery, setSearchQuery] = useState("");
+  const [selectedYear, setSelectedYear] = useState<number | "all">(
+    LATEST_COMPLETED_TERM?.year ?? "all"
+  );
+  const [selectedTerm, setSelectedTerm] = useState<TermSeason | "all">(
+    LATEST_COMPLETED_TERM?.term ?? "all"
+  );
+  const [selectedSubject, setSelectedSubject] = useState<string>("all");
+  const [selectedTrack, setSelectedTrack] = useState<"all" | CourseTrack>("all");
+  const [selectedExam, setSelectedExam] = useState<ExamFilterValue>("all");
+  const [hideNotOffered, setHideNotOffered] = useState(true);
+
+  const searchInputRef = useRef<HTMLInputElement | null>(null);
+
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      const target = e.target as HTMLElement | null;
+      const isTyping =
+        target?.tagName === "INPUT" ||
+        target?.tagName === "TEXTAREA" ||
+        target?.tagName === "SELECT" ||
+        target?.isContentEditable;
+
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        setActiveView("papers");
+        window.setTimeout(() => searchInputRef.current?.focus(), 40);
+      } else if (e.key === "/" && !isTyping) {
+        e.preventDefault();
+        setActiveView("papers");
+        window.setTimeout(() => searchInputRef.current?.focus(), 40);
+      }
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, []);
+
+  const handleYearChange = (year: number | "all") => {
+    setSelectedYear(year);
+    if (year !== "all" && selectedTerm !== "all") {
+      const validTerms = TERMS.filter((t) => t.year === year).map((t) => t.term);
+      if (!validTerms.includes(selectedTerm)) {
+        setSelectedTerm("all");
+      }
+    }
+  };
+
+  const handleSelectYearTerm = (year: number | "all", term: TermSeason | "all") => {
+    setActiveView("papers");
+    setSelectedYear(year);
+    setSelectedTerm(term);
+  };
+
+  const handleSelectSubject = (courseCode: string) => {
+    setActiveView("papers");
+    setSelectedSubject(courseCode);
+    setSelectedTrack("all");
+    setSelectedYear("all");
+    setSelectedTerm("all");
+    setSearchQuery("");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
+  const handleResetFilters = () => {
+    setSearchQuery("");
+    setSelectedYear("all");
+    setSelectedTerm("all");
+    setSelectedSubject("all");
+    setSelectedTrack("all");
+    setSelectedExam("all");
+    setHideNotOffered(true);
+  };
+
+  const handleGoHome = () => {
+    setActiveView("papers");
+    setSearchQuery("");
+    setSelectedYear(LATEST_COMPLETED_TERM?.year ?? "all");
+    setSelectedTerm(LATEST_COMPLETED_TERM?.term ?? "all");
+    setSelectedSubject("all");
+    setSelectedTrack("all");
+    setSelectedExam("all");
+    setHideNotOffered(true);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
+  const hasActiveFilters =
+    searchQuery.trim() !== "" ||
+    selectedYear !== "all" ||
+    selectedTerm !== "all" ||
+    selectedSubject !== "all" ||
+    selectedTrack !== "all" ||
+    selectedExam !== "all" ||
+    !hideNotOffered;
+
+  const filteredRecords = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+
+    return PYQ_RECORDS.filter((record) => {
+      const course = COURSE_MAP[record.courseCode];
+      if (!course) return false;
+
+      if (selectedYear !== "all" && record.year !== selectedYear) return false;
+      if (selectedTerm !== "all" && record.term !== selectedTerm) return false;
+      if (selectedSubject !== "all" && record.courseCode !== selectedSubject) return false;
+      if (selectedTrack !== "all" && course.track !== selectedTrack) return false;
+
+      if (selectedExam === "q3" && !record.papers.q3) return false;
+
+      if (hideNotOffered) {
+        const slotsToCheck: ExamSlotKey[] =
+          selectedExam === "all"
+            ? record.papers.q3
+              ? ["q1", "q2", "q3", "fn", "an"]
+              : ["q1", "q2", "fn", "an"]
+            : [selectedExam];
+
+        const hasMeaningfulSlot = slotsToCheck.some((slot) => {
+          const entry = record.papers[slot];
+          return entry && entry.status !== "not_applicable";
+        });
+        if (!hasMeaningfulSlot) return false;
+      }
+
+      if (q) {
+        const termLabel = `${record.term} ${record.year}`.toLowerCase();
+        const paperNames = ALL_SLOTS.map((s) => record.papers[s]?.label ?? "")
+          .join(" ")
+          .toLowerCase();
+        const haystack =
+          `${course.code} ${course.name} ${course.shortName} ${course.track} ${termLabel} ${paperNames}`.toLowerCase();
+        if (!haystack.includes(q)) return false;
+      }
+
+      return true;
+    });
+  }, [
+    searchQuery,
+    selectedYear,
+    selectedTerm,
+    selectedSubject,
+    selectedTrack,
+    selectedExam,
+    hideNotOffered,
+  ]);
+
+  const stats = useMemo(() => {
+    let availablePdfs = 0;
+    let toBeAdded = 0;
+    let solvedInView = 0;
+
+    const slotsForStat: ExamSlotKey[] =
+      selectedExam === "all" ? ALL_SLOTS : [selectedExam];
+
+    for (const record of filteredRecords) {
+      for (const slot of slotsForStat) {
+        const paper = record.papers[slot];
+        if (!paper) continue;
+        if (paper.status === "available") {
+          availablePdfs += 1;
+          if (solved.has(makePaperKey(record.id, slot))) {
+            solvedInView += 1;
+          }
+        } else if (paper.status === "to_be_added") {
+          toBeAdded += 1;
+        }
+      }
+    }
+
+    return {
+      rows: filteredRecords.length,
+      availablePdfs,
+      toBeAdded,
+      solvedInView,
+    };
+  }, [filteredRecords, selectedExam, solved]);
+
+  const showSep2026Notice =
+    activeView === "papers" &&
+    filteredRecords.some((r) => r.termId === "2026-Sep") &&
+    stats.toBeAdded > 0;
+
+  const breadcrumbItems = useMemo(() => {
+    const items: string[] = ["PYQ Hub"];
+    if (activeView === "subjects") {
+      items.push("Subjects");
+    } else if (activeView === "saved") {
+      items.push("Saved & Progress");
+    } else if (activeView === "community") {
+      items.push("Community");
+    } else if (activeView === "contribute") {
+      items.push("Submit & Feedback");
+    } else {
+      if (selectedSubject !== "all" && COURSE_MAP[selectedSubject]) {
+        items.push(COURSE_MAP[selectedSubject].name);
+      } else if (selectedYear !== "all" && selectedTerm !== "all") {
+        items.push(String(selectedYear), `${selectedTerm} ${selectedYear}`);
+      } else if (selectedYear !== "all") {
+        items.push(String(selectedYear));
+      } else if (selectedTerm !== "all") {
+        items.push(`${selectedTerm} Terms`);
+      } else {
+        items.push("All Papers");
+      }
+    }
+    return items;
+  }, [activeView, selectedSubject, selectedYear, selectedTerm]);
+
+  const pageTitle = useMemo(() => {
+    if (activeView === "subjects") return "Diploma Subjects";
+    if (activeView === "saved") return "Saved & Practiced Papers";
+    if (activeView === "community") return "Student Community";
+    if (activeView === "contribute") return "Submit & Feedback";
+    if (selectedSubject !== "all" && COURSE_MAP[selectedSubject]) {
+      return COURSE_MAP[selectedSubject].name;
+    }
+    if (selectedYear !== "all" && selectedTerm !== "all") {
+      return `${selectedTerm} ${selectedYear} Question Papers`;
+    }
+    if (selectedYear !== "all") {
+      return `${selectedYear} Question Papers`;
+    }
+    return "Diploma Question Papers";
+  }, [activeView, selectedSubject, selectedYear, selectedTerm]);
+
+  const pageSubtitle = useMemo(() => {
+    if (activeView === "subjects") {
+      return "Browse all 13 IITM BS Diploma courses across Data Science and Programming tracks.";
+    }
+    if (activeView === "saved") {
+      return "Quick access to papers you bookmarked for revision and papers you have already practiced.";
+    }
+    if (activeView === "community") {
+      return "Subject-wise WhatsApp communities for IITM BS Diploma learners.";
+    }
+    if (activeView === "contribute") {
+      return "Share missing term question papers, report broken links, or suggest site improvements.";
+    }
+    if (selectedSubject !== "all" && COURSE_MAP[selectedSubject]) {
+      const c = COURSE_MAP[selectedSubject];
+      return `${c.code} · ${c.track} · All term-wise Quizzes and End-Term (FN & AN) papers.`;
+    }
+    return "Quiz 1, Quiz 2, and End-Term (Forenoon & Afternoon) papers compiled across 16 terms from Sep 2021 to Sep 2026.";
+  }, [activeView, selectedSubject]);
+
+  return (
+    <MotionConfig reducedMotion="user">
+      <div className="bg-ambient-canvas flex min-h-screen text-slate-900 dark:text-zinc-100">
+        {/* Desktop Sidebar & Mobile Drawer */}
+        <Sidebar
+          activeView={activeView}
+          selectedYear={selectedYear}
+          selectedTerm={selectedTerm}
+          selectedSubject={selectedSubject}
+          bookmarkCount={bookmarks.size}
+          solvedCount={solved.size}
+          mobileOpen={mobileNavOpen}
+          onCloseMobile={() => setMobileNavOpen(false)}
+          onNavigateView={setActiveView}
+          onSelectYearTerm={handleSelectYearTerm}
+          onGoHome={handleGoHome}
+        />
+
+        {/* Main workspace */}
+        <div className="flex min-w-0 flex-1 flex-col pb-20 lg:pb-10">
+          {/* Top Bar */}
+          <header className="sticky top-0 z-30 flex h-14 items-center justify-between gap-3 border-b border-white/75 bg-white/52 px-4 shadow-[0_4px_24px_-12px_rgba(79,70,229,0.12)] backdrop-blur-2xl backdrop-saturate-150 lg:h-16 lg:px-8 dark:border-white/[0.08] dark:bg-[#0B0C10]/64 dark:shadow-none">
+            <div className="flex min-w-0 items-center gap-2.5">
+              <button
+                type="button"
+                onClick={() => setMobileNavOpen(true)}
+                aria-label="Open navigation menu"
+                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-white/85 bg-white/65 text-slate-700 shadow-[inset_0_1px_0_rgba(255,255,255,0.9),0_4px_14px_-6px_rgba(79,70,229,0.14)] backdrop-blur-xl transition-colors hover:bg-white/90 lg:hidden dark:border-white/[0.1] dark:bg-[#14161D] dark:text-zinc-200 dark:shadow-none dark:hover:bg-[#1D1F28]"
+              >
+                <Menu className="h-5 w-5" />
+              </button>
+
+              {/* Breadcrumb */}
+              <nav aria-label="Breadcrumb" className="flex min-w-0 items-center gap-1 text-sm">
+                {breadcrumbItems.map((crumb, idx) => {
+                  const isLast = idx === breadcrumbItems.length - 1;
+                  return (
+                    <span key={`${crumb}-${idx}`} className="flex min-w-0 items-center gap-1">
+                      {idx > 0 && (
+                        <ChevronRight className="h-3.5 w-3.5 shrink-0 text-slate-400 dark:text-zinc-600" />
+                      )}
+                      <span
+                        className={
+                          isLast
+                            ? "truncate font-semibold text-slate-900 dark:text-zinc-100"
+                            : "hidden truncate text-slate-500 sm:inline dark:text-zinc-400"
+                        }
+                      >
+                        {crumb}
+                      </span>
+                    </span>
+                  );
+                })}
+              </nav>
+            </div>
+
+            {/* Right Actions */}
+            <div className="flex shrink-0 items-center gap-2">
+              {activeView === "papers" && (
+                <div
+                  role="group"
+                  aria-label="Layout view"
+                  className="hidden items-center rounded-xl border border-white/85 bg-white/60 p-0.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.9),0_4px_14px_-6px_rgba(79,70,229,0.14)] backdrop-blur-xl md:flex dark:border-white/[0.1] dark:bg-[#14161D] dark:shadow-none"
+                >
+                  <button
+                    type="button"
+                    onClick={() => setDesktopDisplayMode("cards")}
+                    title="Card grid view"
+                    aria-label="Switch to card view"
+                    className={`flex h-8 items-center gap-1.5 rounded-lg px-2.5 text-xs font-medium transition-colors ${
+                      desktopDisplayMode === "cards"
+                        ? "bg-white text-indigo-700 shadow-[0_2px_8px_-2px_rgba(79,70,229,0.2)] dark:bg-[#232631] dark:text-white dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.08)]"
+                        : "text-slate-500 hover:text-slate-800 dark:text-zinc-400 dark:hover:text-zinc-100"
+                    }`}
+                  >
+                    <LayoutGrid className="h-3.5 w-3.5" />
+                    <span>Cards</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setDesktopDisplayMode("table")}
+                    title="Horizontal rows view"
+                    aria-label="Switch to rows view"
+                    className={`flex h-8 items-center gap-1.5 rounded-lg px-2.5 text-xs font-medium transition-colors ${
+                      desktopDisplayMode === "table"
+                        ? "bg-white text-indigo-700 shadow-[0_2px_8px_-2px_rgba(79,70,229,0.2)] dark:bg-[#232631] dark:text-white dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.08)]"
+                        : "text-slate-500 hover:text-slate-800 dark:text-zinc-400 dark:hover:text-zinc-100"
+                    }`}
+                  >
+                    <Rows3 className="h-3.5 w-3.5" />
+                    <span>Rows</span>
+                  </button>
+                </div>
+              )}
+
+              <button
+                type="button"
+                onClick={(e) => toggleTheme(e)}
+                title={theme === "light" ? "Switch to dark mode" : "Switch to light mode"}
+                aria-label={theme === "light" ? "Switch to dark theme" : "Switch to light theme"}
+                className="flex h-9 w-9 items-center justify-center rounded-xl border border-white/80 bg-white/60 text-slate-600 shadow-[inset_0_1px_0_rgba(255,255,255,0.85),0_2px_10px_-4px_rgba(79,70,229,0.14)] backdrop-blur-xl transition-all active:scale-95 hover:border-indigo-300/75 hover:bg-white/90 hover:text-indigo-600 dark:border-white/[0.08] dark:bg-white/[0.04] dark:text-zinc-400 dark:shadow-none dark:hover:border-white/[0.16] dark:hover:bg-white/[0.09] dark:hover:text-zinc-100"
+              >
+                {theme === "light" ? (
+                  <Moon className="h-[17px] w-[17px]" />
+                ) : (
+                  <Sun className="h-[17px] w-[17px]" />
+                )}
+              </button>
+            </div>
+          </header>
+
+          {/* Main Content Container */}
+          <main className="mx-auto w-full max-w-[1400px] flex-1 px-4 pt-6 sm:px-6 lg:px-8">
+            {/* Page Header */}
+            <div className="mb-5 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+              <div>
+                <h1 className="font-display text-2xl font-extrabold tracking-tight text-slate-900 sm:text-[28px] dark:text-white">
+                  {pageTitle}
+                </h1>
+                <p className="mt-1 text-sm text-slate-600 dark:text-zinc-400">
+                  {pageSubtitle}
+                </p>
+              </div>
+
+              {activeView === "papers" && selectedSubject !== "all" && (
+                <button
+                  type="button"
+                  onClick={() => setSelectedSubject("all")}
+                  className="self-start rounded-xl border border-white/85 bg-white/65 px-3.5 py-2 text-xs font-semibold text-slate-700 shadow-[inset_0_1px_0_rgba(255,255,255,0.9),0_4px_14px_-6px_rgba(79,70,229,0.14)] backdrop-blur-xl transition-all hover:border-indigo-300/80 hover:bg-white/90 hover:text-indigo-700 sm:self-auto dark:border-white/[0.1] dark:bg-[#14161D] dark:text-zinc-100 dark:shadow-none dark:hover:border-white/[0.2] dark:hover:bg-[#1D1F28] dark:hover:text-white"
+                >
+                  All 13 Subjects
+                </button>
+              )}
+            </div>
+
+            <AnimatePresence mode="wait">
+              {activeView === "papers" && (
+                <motion.div
+                  key="view-papers"
+                  initial={{ opacity: 0, y: 6 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -4 }}
+                  transition={{ duration: 0.16, ease: "easeOut" }}
+                  className="space-y-5"
+                >
+                  {/* Summary Metrics Row with frosted glass surfaces */}
+                  <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+                    <div className="rounded-2xl border border-white/85 bg-white/62 px-4 py-3.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.94),0_10px_28px_-14px_rgba(79,70,229,0.16),0_2px_6px_-2px_rgba(15,23,42,0.04)] backdrop-blur-xl backdrop-saturate-150 dark:border-white/[0.08] dark:bg-[#14161D]/76 dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.06),0_12px_28px_-14px_rgba(0,0,0,0.65)]">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-zinc-400">
+                          Available PDFs
+                        </span>
+                        <span className="flex h-7 w-7 items-center justify-center rounded-lg border border-indigo-200/70 bg-indigo-50/75 text-indigo-600 shadow-2xs dark:border-white/[0.08] dark:bg-[#1E202A] dark:text-[#A5B4FC] dark:shadow-none">
+                          <FileText className="h-3.5 w-3.5" />
+                        </span>
+                      </div>
+                      <div className="mt-1.5 font-mono text-2xl font-bold text-slate-900 tabular-nums dark:text-white">
+                        {stats.availablePdfs}
+                      </div>
+                      <div className="mt-0.5 text-xs text-slate-500 dark:text-zinc-400">
+                        Previous term papers
+                      </div>
+                    </div>
+
+                    <div className="rounded-2xl border border-white/85 bg-white/62 px-4 py-3.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.94),0_10px_28px_-14px_rgba(79,70,229,0.16),0_2px_6px_-2px_rgba(15,23,42,0.04)] backdrop-blur-xl backdrop-saturate-150 dark:border-white/[0.08] dark:bg-[#14161D]/76 dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.06),0_12px_28px_-14px_rgba(0,0,0,0.65)]">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-zinc-400">
+                          Course × Term Rows
+                        </span>
+                        <span className="flex h-7 w-7 items-center justify-center rounded-lg border border-violet-200/70 bg-violet-50/75 text-violet-600 shadow-2xs dark:border-white/[0.08] dark:bg-[#1E202A] dark:text-[#F0ABFC] dark:shadow-none">
+                          <Layers className="h-3.5 w-3.5" />
+                        </span>
+                      </div>
+                      <div className="mt-1.5 font-mono text-2xl font-bold text-slate-900 tabular-nums dark:text-white">
+                        {stats.rows}
+                      </div>
+                      <div className="mt-0.5 text-xs text-slate-500 dark:text-zinc-400">
+                        Matching active filters
+                      </div>
+                    </div>
+
+                    <div className="rounded-2xl border border-white/85 bg-white/62 px-4 py-3.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.94),0_10px_28px_-14px_rgba(79,70,229,0.16),0_2px_6px_-2px_rgba(15,23,42,0.04)] backdrop-blur-xl backdrop-saturate-150 dark:border-white/[0.08] dark:bg-[#14161D]/76 dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.06),0_12px_28px_-14px_rgba(0,0,0,0.65)]">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-zinc-400">
+                          Sep 2026 Pending
+                        </span>
+                        <span className="flex h-7 w-7 items-center justify-center rounded-lg border border-sky-200/70 bg-sky-50/75 text-sky-600 shadow-2xs dark:border-white/[0.08] dark:bg-[#1E202A] dark:text-[#5EEAD4] dark:shadow-none">
+                          <Clock className="h-3.5 w-3.5" />
+                        </span>
+                      </div>
+                      <div className="mt-1.5 font-mono text-2xl font-bold text-slate-900 tabular-nums dark:text-white">
+                        {stats.toBeAdded}
+                      </div>
+                      <div className="mt-0.5 text-xs text-slate-500 dark:text-zinc-400">
+                        Marked &ldquo;To be added&rdquo;
+                      </div>
+                    </div>
+
+                    <div className="rounded-2xl border border-white/85 bg-white/62 px-4 py-3.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.94),0_10px_28px_-14px_rgba(79,70,229,0.16),0_2px_6px_-2px_rgba(15,23,42,0.04)] backdrop-blur-xl backdrop-saturate-150 dark:border-white/[0.08] dark:bg-[#14161D]/76 dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.06),0_12px_28px_-14px_rgba(0,0,0,0.65)]">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-zinc-400">
+                          Practiced
+                        </span>
+                        <span className="flex h-7 w-7 items-center justify-center rounded-lg border border-emerald-200/70 bg-emerald-50/75 text-emerald-600 shadow-2xs dark:border-white/[0.08] dark:bg-[#1E202A] dark:text-emerald-400 dark:shadow-none">
+                          <CheckCircle2 className="h-3.5 w-3.5" />
+                        </span>
+                      </div>
+                      <div className="mt-1.5 font-mono text-2xl font-bold text-emerald-700 tabular-nums dark:text-emerald-400">
+                        {stats.solvedInView}
+                        <span className="text-sm font-medium text-slate-400 dark:text-zinc-500">
+                          /{stats.availablePdfs}
+                        </span>
+                      </div>
+                      <div className="mt-0.5 text-xs text-slate-500 dark:text-zinc-400">
+                        Saved locally on this device
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Filter Bar */}
+                  <FilterBar
+                    searchRef={searchInputRef}
+                    searchQuery={searchQuery}
+                    selectedYear={selectedYear}
+                    selectedTerm={selectedTerm}
+                    selectedSubject={selectedSubject}
+                    selectedTrack={selectedTrack}
+                    selectedExam={selectedExam}
+                    hideNotOffered={hideNotOffered}
+                    hasActiveFilters={hasActiveFilters}
+                    onSearchChange={setSearchQuery}
+                    onYearChange={handleYearChange}
+                    onTermChange={setSelectedTerm}
+                    onSelectYearTerm={handleSelectYearTerm}
+                    onSubjectChange={setSelectedSubject}
+                    onTrackChange={setSelectedTrack}
+                    onExamChange={setSelectedExam}
+                    onToggleHideNotOffered={() => setHideNotOffered((prev) => !prev)}
+                    onResetFilters={handleResetFilters}
+                  />
+
+                  {/* Quick Term Jump Strip */}
+                  <div className="flex items-center gap-2 overflow-x-auto pb-1">
+                    <span className="shrink-0 text-[11px] font-semibold uppercase tracking-wider text-slate-500/80 dark:text-zinc-500">
+                      Quick jump:
+                    </span>
+                    {QUICK_TERMS.map((qt) => {
+                      const active = selectedYear === qt.year && selectedTerm === qt.term;
+                      return (
+                        <button
+                          key={qt.label}
+                          type="button"
+                          onClick={() => handleSelectYearTerm(qt.year, qt.term)}
+                          className={`inline-flex shrink-0 items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-semibold backdrop-blur-lg transition-all ${
+                            active
+                              ? "border-indigo-400/80 bg-gradient-to-b from-indigo-500 to-indigo-600 text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.32),0_8px_18px_-6px_rgba(79,70,229,0.5)] dark:border-indigo-400/60 dark:bg-gradient-to-b dark:from-[#6366F1] dark:to-[#4F46E5] dark:text-white dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.22),0_8px_20px_-6px_rgba(99,102,241,0.55)]"
+                              : "border-white/85 bg-white/60 text-slate-700 shadow-[inset_0_1px_0_rgba(255,255,255,0.9),0_4px_12px_-6px_rgba(79,70,229,0.14)] hover:border-indigo-300/80 hover:bg-white/85 hover:text-indigo-700 dark:border-white/[0.09] dark:bg-[#14161D] dark:text-zinc-300 dark:shadow-none dark:hover:border-white/[0.18] dark:hover:bg-[#1C1F28] dark:hover:text-white"
+                          }`}
+                        >
+                          <span>{qt.label}</span>
+                          {qt.tag && (
+                            <span
+                              className={`text-[10px] font-medium ${
+                                active
+                                  ? "text-indigo-100 dark:text-indigo-100"
+                                  : "text-indigo-500 dark:text-[#A5B4FC]"
+                              }`}
+                            >
+                              · {qt.tag}
+                            </span>
+                          )}
+                        </button>
+                      );
+                    })}
+                  </div>
+
+                  {/* Calm Frosted-Glass Sep 2026 Notice */}
+                  {showSep2026Notice && (
+                    <div className="flex items-start gap-3 rounded-2xl border border-indigo-200/75 bg-white/58 px-4 py-3 text-sm text-slate-700 shadow-[inset_0_1px_0_rgba(255,255,255,0.9),0_8px_24px_-14px_rgba(79,70,229,0.16)] backdrop-blur-xl dark:border-white/[0.09] dark:bg-[#14161D] dark:text-zinc-300 dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.05)]">
+                      <Clock className="mt-0.5 h-4 w-4 shrink-0 text-indigo-500 dark:text-[#A5B4FC]" />
+                      <div className="leading-relaxed">
+                        <span className="font-semibold text-indigo-950 dark:text-white">
+                          Sep 2026 papers are currently being updated:
+                        </span>{" "}
+                        Quiz 1 PDFs are live for most subjects, while remaining Quiz 2 and End-Term (FN &amp; AN) slots marked{" "}
+                        <span className="font-semibold text-indigo-900 dark:text-[#A5B4FC]">
+                          &ldquo;To be added&rdquo;
+                        </span>{" "}
+                        will be published for future release as exams conclude.
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Results */}
+                  {filteredRecords.length === 0 ? (
+                    <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-indigo-200/85 bg-white/55 px-6 py-16 text-center shadow-[inset_0_1px_0_rgba(255,255,255,0.9)] backdrop-blur-xl dark:border-white/[0.12] dark:bg-[#14161D] dark:shadow-none">
+                      <div className="flex h-12 w-12 items-center justify-center rounded-2xl border border-indigo-200/70 bg-white/75 text-indigo-500 shadow-xs backdrop-blur-md dark:border-white/[0.1] dark:bg-[#1E202A] dark:text-[#A5B4FC] dark:shadow-none">
+                        <FileSearch className="h-5 w-5" />
+                      </div>
+                      <h3 className="mt-4 font-display text-base font-bold text-slate-900 dark:text-zinc-100">
+                        No matching papers found
+                      </h3>
+                      <p className="mt-1.5 max-w-md text-sm text-slate-500 dark:text-zinc-400">
+                        Try adjusting your year, term, subject, or search query—or toggle showing courses that were not offered in that term.
+                      </p>
+                      <button
+                        type="button"
+                        onClick={handleResetFilters}
+                        className="mt-5 rounded-xl bg-gradient-to-b from-indigo-500 to-indigo-600 px-4 py-2.5 text-sm font-semibold text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.3),0_8px_20px_-6px_rgba(79,70,229,0.45)] transition-all hover:from-indigo-500 hover:to-indigo-700 dark:bg-gradient-to-b dark:from-[#6366F1] dark:to-[#4F46E5] dark:text-white dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.22),0_8px_22px_-6px_rgba(99,102,241,0.45)] dark:hover:from-[#818CF8] dark:hover:to-[#4F46E5]"
+                      >
+                        Reset all filters
+                      </button>
+                    </div>
+                  ) : (
+                    <>
+                      <div className="md:hidden">
+                        <PapersCardGrid
+                          records={filteredRecords}
+                          selectedExam={selectedExam}
+                          bookmarks={bookmarks}
+                          solved={solved}
+                          onToggleBookmark={toggleBookmark}
+                          onToggleSolved={toggleSolved}
+                          onSelectSubject={handleSelectSubject}
+                        />
+                      </div>
+
+                      <div className="hidden md:block">
+                        {desktopDisplayMode === "table" ? (
+                          <PapersTable
+                            records={filteredRecords}
+                            selectedExam={selectedExam}
+                            bookmarks={bookmarks}
+                            solved={solved}
+                            onToggleBookmark={toggleBookmark}
+                            onToggleSolved={toggleSolved}
+                            onSelectSubject={handleSelectSubject}
+                          />
+                        ) : (
+                          <PapersCardGrid
+                            records={filteredRecords}
+                            selectedExam={selectedExam}
+                            bookmarks={bookmarks}
+                            solved={solved}
+                            onToggleBookmark={toggleBookmark}
+                            onToggleSolved={toggleSolved}
+                            onSelectSubject={handleSelectSubject}
+                          />
+                        )}
+                      </div>
+                    </>
+                  )}
+                </motion.div>
+              )}
+
+              {activeView === "subjects" && (
+                <motion.div
+                  key="view-subjects"
+                  initial={{ opacity: 0, y: 6 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -4 }}
+                  transition={{ duration: 0.16, ease: "easeOut" }}
+                >
+                  <SubjectsDirectory
+                    solved={solved}
+                    onSelectSubject={handleSelectSubject}
+                  />
+                </motion.div>
+              )}
+
+              {activeView === "saved" && (
+                <motion.div
+                  key="view-saved"
+                  initial={{ opacity: 0, y: 6 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -4 }}
+                  transition={{ duration: 0.16, ease: "easeOut" }}
+                >
+                  <SavedView
+                    bookmarks={bookmarks}
+                    solved={solved}
+                    onToggleBookmark={toggleBookmark}
+                    onToggleSolved={toggleSolved}
+                    onClearBookmarks={clearBookmarks}
+                    onClearSolved={clearSolved}
+                    onBrowsePapers={() => setActiveView("papers")}
+                  />
+                </motion.div>
+              )}
+
+              {activeView === "community" && (
+                <motion.div
+                  key="view-community"
+                  initial={{ opacity: 0, y: 6 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -4 }}
+                  transition={{ duration: 0.16, ease: "easeOut" }}
+                >
+                  <UpcomingView
+                    mode="community"
+                    onBrowsePapers={() => setActiveView("papers")}
+                  />
+                </motion.div>
+              )}
+
+              {activeView === "contribute" && (
+                <motion.div
+                  key="view-contribute"
+                  initial={{ opacity: 0, y: 6 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -4 }}
+                  transition={{ duration: 0.16, ease: "easeOut" }}
+                >
+                  <UpcomingView
+                    mode="contribute"
+                    onBrowsePapers={() => setActiveView("papers")}
+                  />
+                </motion.div>
+              )}
+            </AnimatePresence>
+          </main>
+        </div>
+
+        {/* Mobile Bottom Navigation Bar */}
+        <nav
+          aria-label="Mobile navigation"
+          className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-3 border-t border-white/80 bg-white/70 shadow-[0_-6px_24px_-10px_rgba(79,70,229,0.14)] backdrop-blur-2xl backdrop-saturate-150 lg:hidden dark:border-white/[0.08] dark:bg-[#101116]/95 dark:shadow-none"
+        >
+          <button
+            type="button"
+            onClick={() => setActiveView("papers")}
+            className={`flex min-h-[58px] flex-col items-center justify-center gap-1 text-[11px] font-semibold transition-colors ${
+              activeView === "papers"
+                ? "text-indigo-600 dark:text-indigo-300"
+                : "text-slate-500 dark:text-zinc-400"
+            }`}
+          >
+            <Layers className="h-5 w-5" />
+            <span>Papers</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setActiveView("subjects")}
+            className={`flex min-h-[58px] flex-col items-center justify-center gap-1 text-[11px] font-semibold transition-colors ${
+              activeView === "subjects"
+                ? "text-indigo-600 dark:text-indigo-300"
+                : "text-slate-500 dark:text-zinc-400"
+            }`}
+          >
+            <BookOpen className="h-5 w-5" />
+            <span>Subjects</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setActiveView("saved")}
+            className={`flex min-h-[58px] flex-col items-center justify-center gap-1 text-[11px] font-semibold transition-colors ${
+              activeView === "saved"
+                ? "text-indigo-600 dark:text-indigo-300"
+                : "text-slate-500 dark:text-zinc-400"
+            }`}
+          >
+            <Bookmark className="h-5 w-5" />
+            <span>Saved ({bookmarks.size})</span>
+          </button>
+        </nav>
+      </div>
+    </MotionConfig>
+  );
+}
