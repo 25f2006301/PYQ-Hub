@@ -7,7 +7,7 @@
   </p>
 
   <p>
-    <strong>Live Link:</strong> <em><!-- Add your deployed URL here --> Coming soon (to be added)</em>
+    <strong>Live Link:</strong> <a href="https://pyqhub-iitmbs.vercel.app/">https://pyqhub-iitmbs.vercel.app/</a>
   </p>
 
   <p>
