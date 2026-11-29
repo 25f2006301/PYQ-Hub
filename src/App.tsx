@@ -388,26 +388,54 @@ export default function App() {
     stats.toBeAdded > 0;
 
   const breadcrumbItems = useMemo(() => {
-    const items: string[] = ["PYQ Hub"];
+    const items: { label: string; onClick?: () => void }[] = [
+      {
+        label: "PYQ Hub",
+        onClick: () => {
+          setActiveView("papers");
+          setSearchQuery("");
+          setSelectedYear("all");
+          setSelectedTerm("all");
+          setSelectedSubject("all");
+          setSelectedTrack("all");
+          setSelectedExam("all");
+          setHideNotOffered(true);
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        },
+      },
+    ];
     if (activeView === "subjects") {
-      items.push("Subjects");
+      items.push({ label: "Subjects" });
     } else if (activeView === "saved") {
-      items.push("Saved & Progress");
+      items.push({ label: "Saved & Progress" });
     } else if (activeView === "community") {
-      items.push("Community");
+      items.push({ label: "Community" });
     } else if (activeView === "contribute") {
-      items.push("Submit & Feedback");
+      items.push({ label: "Submit & Feedback" });
     } else {
       if (selectedSubject !== "all" && COURSE_MAP[selectedSubject]) {
-        items.push(COURSE_MAP[selectedSubject].name);
+        items.push({ label: COURSE_MAP[selectedSubject].name });
       } else if (selectedYear !== "all" && selectedTerm !== "all") {
-        items.push(String(selectedYear), `${selectedTerm} ${selectedYear}`);
+        const yearToSelect = selectedYear;
+        items.push(
+          {
+            label: String(yearToSelect),
+            onClick: () => {
+              setActiveView("papers");
+              setSelectedSubject("all");
+              setSelectedYear(yearToSelect);
+              setSelectedTerm("all");
+              window.scrollTo({ top: 0, behavior: "smooth" });
+            },
+          },
+          { label: `${selectedTerm} ${yearToSelect}` }
+        );
       } else if (selectedYear !== "all") {
-        items.push(String(selectedYear));
+        items.push({ label: String(selectedYear) });
       } else if (selectedTerm !== "all") {
-        items.push(`${selectedTerm} Terms`);
+        items.push({ label: `${selectedTerm} Terms` });
       } else {
-        items.push("All Papers");
+        items.push({ label: "All Papers" });
       }
     }
     return items;
@@ -483,23 +511,34 @@ export default function App() {
               </button>
 
               {/* Breadcrumb */}
-              <nav aria-label="Breadcrumb" className="flex min-w-0 items-center gap-1 text-sm">
+              <nav aria-label="Breadcrumb" className="flex min-w-0 items-center gap-0.5 text-sm">
                 {breadcrumbItems.map((crumb, idx) => {
                   const isLast = idx === breadcrumbItems.length - 1;
                   return (
-                    <span key={`${crumb}-${idx}`} className="flex min-w-0 items-center gap-1">
+                    <span key={`${crumb.label}-${idx}`} className="flex min-w-0 items-center gap-0.5">
                       {idx > 0 && (
-                        <ChevronRight className="h-3.5 w-3.5 shrink-0 text-slate-400 dark:text-zinc-600" />
+                        <ChevronRight className="hidden h-3.5 w-3.5 shrink-0 text-slate-400 sm:block dark:text-zinc-600" />
                       )}
-                      <span
-                        className={
-                          isLast
-                            ? "truncate font-semibold text-slate-900 dark:text-zinc-100"
-                            : "hidden truncate text-slate-500 sm:inline dark:text-zinc-400"
-                        }
-                      >
-                        {crumb}
-                      </span>
+                      {isLast || !crumb.onClick ? (
+                        <span
+                          aria-current={isLast ? "page" : undefined}
+                          className={
+                            isLast
+                              ? "truncate px-1 font-semibold text-slate-900 dark:text-zinc-100"
+                              : "hidden truncate px-1 text-slate-500 sm:inline dark:text-zinc-400"
+                          }
+                        >
+                          {crumb.label}
+                        </span>
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={crumb.onClick}
+                          className="hidden cursor-pointer truncate rounded-lg px-1.5 py-0.5 text-slate-500 transition-colors hover:bg-slate-900/[0.06] hover:text-indigo-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500/30 sm:inline-flex dark:text-zinc-400 dark:hover:bg-white/[0.08] dark:hover:text-white"
+                        >
+                          {crumb.label}
+                        </button>
+                      )}
                     </span>
                   );
                 })}
