@@ -1,0 +1,46 @@
+# PYQ Hub — IITM BS Diploma Previous Year Question Papers
+
+> PYQ Hub is a free, ad-free, no-login student dashboard compiling 622 IIT Madras (IITM) BS Diploma previous year question papers (PYQs) across 16 terms from Sep 2021 to Sep 2026.
+
+## Overview
+- **Program:** IIT Madras BS in Data Science and Applications — Diploma Level (Data Science & Programming tracks)
+- **Coverage:** 16 academic terms (Sep 2021, Jan/May/Sep 2022, Jan/May/Sep 2023, Jan/May/Sep 2024, Jan/May/Sep 2025, Jan/May/Sep 2026)
+- **Exam Types:** Quiz 1, Quiz 2, Quiz 3 (Sep 2021), End-Term Forenoon (FN), and End-Term Afternoon (AN) PDFs via direct Google Drive links (OPPE columns excluded)
+- **Access:** 100% free, zero login required, instant search and cascading subject/year/term/exam filters, local bookmarks and practiced paper tracking, Light & Dark modes
+
+## Diploma in Data Science Courses (7)
+- **CS2004** — Machine Learning Foundations (MLF)
+- **CS2007** — Machine Learning Techniques (MLT)
+- **CS2008** — Machine Learning Practice (MLP)
+- **MS2001** — Business Data Management (BDM)
+- **MS2002** — Business Analytics (BA)
+- **SE2002** — Tools in Data Science (TDS)
+- **DA2001** — Introduction to Deep Learning and Generative AI (DL & GenAI)
+
+## Diploma in Programming Courses (6)
+- **CS2001** — Database Management Systems (DBMS)
+- **CS2002** — Programming, Data Structures and Algorithms using Python (PDSA)
+- **CS2003** — Modern Application Development I (MAD I)
+- **CS2005** — Programming Concepts using Java (Java)
+- **CS2006** — Modern Application Development II (MAD II)
+- **SE2001** — System Commands (SC)
+
+## Key URLs
+- `/` — Main Dashboard (defaults to latest completed term: May 2026)
+- `/?view=subjects` — All 13 Diploma Subjects Directory
+- `/?term=2026-May` — May 2026 Term Question Papers
+- `/?term=2026-Jan` — Jan 2026 Term Question Papers
+- `/?term=2026-Sep` — Sep 2026 Term Question Papers (Updating)
+- `/?subject=CS2004` — Machine Learning Foundations (MLF) PYQs
+- `/?subject=CS2007` — Machine Learning Techniques (MLT) PYQs
+- `/?subject=CS2008` — Machine Learning Practice (MLP) PYQs
+- `/?subject=MS2001` — Business Data Management (BDM) PYQs
+- `/?subject=MS2002` — Business Analytics (BA) PYQs
+- `/?subject=SE2002` — Tools in Data Science (TDS) PYQs
+- `/?subject=DA2001` — Deep Learning & Generative AI PYQs
+- `/?subject=CS2001` — Database Management Systems (DBMS) PYQs
+- `/?subject=CS2002` — PDSA using Python PYQs
+- `/?subject=CS2003` — Modern Application Development I (MAD I) PYQs
+- `/?subject=CS2005` — Programming Concepts using Java PYQs
+- `/?subject=CS2006` — Modern Application Development II (MAD II) PYQs
+- `/?subject=SE2001` — System Commands PYQs

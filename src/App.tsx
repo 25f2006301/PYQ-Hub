@@ -24,6 +24,7 @@ import {
   COURSE_MAP,
   PYQ_RECORDS,
   TERMS,
+  TERM_MAP,
   type CourseTrack,
   type ExamSlotKey,
   type TermSeason,
@@ -52,6 +53,75 @@ const QUICK_TERMS: { label: string; year: number | "all"; term: TermSeason | "al
 
 const LATEST_COMPLETED_TERM = TERMS.find((t) => !t.isUpcoming);
 
+const VALID_VIEWS: ActiveView[] = ["papers", "subjects", "saved", "community", "contribute"];
+
+const SEO_FAQS = [
+  {
+    q: "Where can I find IITM BS Diploma previous year question papers (PYQs)?",
+    a: "PYQ Hub compiles 622 direct PDF links for IIT Madras BS Diploma previous year question papers across 16 terms from Sep 2021 to Sep 2026, organized by subject, year, term, and exam type with no login required.",
+  },
+  {
+    q: "Which IITM BS Diploma courses are covered on PYQ Hub?",
+    a: "All 13 Diploma courses are included: MLF (CS2004), MLT (CS2007), MLP (CS2008), BDM (MS2001), Business Analytics (MS2002), Tools in Data Science (SE2002), Deep Learning & GenAI (DA2001), DBMS (CS2001), PDSA (CS2002), MAD I (CS2003), Java (CS2005), MAD II (CS2006), and System Commands (SE2001).",
+  },
+  {
+    q: "Does PYQ Hub include Quiz 1, Quiz 2, and End-Term (FN & AN) papers?",
+    a: "Yes. Every term includes Quiz 1, Quiz 2, End-Term Forenoon (FN), and End-Term Afternoon (AN) PDFs, plus Quiz 3 papers for Sep 2021. OPPE coding exams are excluded.",
+  },
+  {
+    q: "Are 2025 and 2026 IITM BS Diploma question papers available?",
+    a: "Yes. Full papers for Jan 2025, May 2025, Sep 2025, Jan 2026, and May 2026 are live, and Sep 2026 Quiz 1 PDFs are already published with remaining slots marked To be added.",
+  },
+];
+
+function getInitialRouteState(): {
+  view: ActiveView;
+  year: number | "all";
+  term: TermSeason | "all";
+  subject: string;
+} {
+  const defaultState = {
+    view: "papers" as ActiveView,
+    year: (LATEST_COMPLETED_TERM?.year ?? "all") as number | "all",
+    term: (LATEST_COMPLETED_TERM?.term ?? "all") as TermSeason | "all",
+    subject: "all",
+  };
+
+  if (typeof window === "undefined") return defaultState;
+  const params = new URLSearchParams(window.location.search);
+
+  const viewParam = params.get("view") as ActiveView | null;
+  if (viewParam && VALID_VIEWS.includes(viewParam) && viewParam !== "papers") {
+    return { ...defaultState, view: viewParam };
+  }
+
+  const subjectParam = params.get("subject")?.toUpperCase();
+  if (subjectParam && COURSE_MAP[subjectParam]) {
+    return {
+      view: "papers",
+      year: "all",
+      term: "all",
+      subject: subjectParam,
+    };
+  }
+
+  const termParam = params.get("term");
+  if (termParam === "all") {
+    return { view: "papers", year: "all", term: "all", subject: "all" };
+  }
+  if (termParam && TERM_MAP[termParam]) {
+    const matched = TERM_MAP[termParam];
+    return {
+      view: "papers",
+      year: matched.year,
+      term: matched.term,
+      subject: "all",
+    };
+  }
+
+  return defaultState;
+}
+
 export default function App() {
   const { theme, toggleTheme } = useTheme();
   const {
@@ -63,19 +133,17 @@ export default function App() {
     clearSolved,
   } = useStudyProgress();
 
-  const [activeView, setActiveView] = useState<ActiveView>("papers");
+  const initialRoute = useMemo(() => getInitialRouteState(), []);
+
+  const [activeView, setActiveView] = useState<ActiveView>(initialRoute.view);
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [desktopDisplayMode, setDesktopDisplayMode] = useState<"table" | "cards">("cards");
 
-  // Filters — open on the latest completed term (May 2026, one term before current Sep 2026)
+  // Filters — open on URL deep-link if provided, else latest completed term (May 2026)
   const [searchQuery, setSearchQuery] = useState("");
-  const [selectedYear, setSelectedYear] = useState<number | "all">(
-    LATEST_COMPLETED_TERM?.year ?? "all"
-  );
-  const [selectedTerm, setSelectedTerm] = useState<TermSeason | "all">(
-    LATEST_COMPLETED_TERM?.term ?? "all"
-  );
-  const [selectedSubject, setSelectedSubject] = useState<string>("all");
+  const [selectedYear, setSelectedYear] = useState<number | "all">(initialRoute.year);
+  const [selectedTerm, setSelectedTerm] = useState<TermSeason | "all">(initialRoute.term);
+  const [selectedSubject, setSelectedSubject] = useState<string>(initialRoute.subject);
   const [selectedTrack, setSelectedTrack] = useState<"all" | CourseTrack>("all");
   const [selectedExam, setSelectedExam] = useState<ExamFilterValue>("all");
   const [hideNotOffered, setHideNotOffered] = useState(true);
@@ -104,6 +172,76 @@ export default function App() {
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, []);
+
+  // Keep browser URL, document title, description, canonical, and og:url synchronized for SEO & sharing
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+
+    const params = new URLSearchParams();
+    let seoTitle = "PYQ Hub — IITM BS Diploma PYQs (Quiz 1, Quiz 2 & End-Term)";
+    let seoDescription =
+      "Access 622 IITM BS Diploma previous year question papers (2021–2026) across 13 Data Science & Programming courses—Quiz 1, Quiz 2, and End-Term PDFs free.";
+
+    if (activeView === "subjects") {
+      params.set("view", "subjects");
+      seoTitle = "IITM BS Diploma Subjects (13 Courses) — PYQ Hub";
+      seoDescription =
+        "Browse all 13 IITM BS Diploma Data Science & Programming courses with term-wise Quiz 1, Quiz 2, and End-Term (FN & AN) previous year question papers.";
+    } else if (activeView === "saved") {
+      params.set("view", "saved");
+      seoTitle = "Saved & Practiced Papers — PYQ Hub";
+    } else if (activeView === "community") {
+      params.set("view", "community");
+      seoTitle = "Student Community — PYQ Hub";
+    } else if (activeView === "contribute") {
+      params.set("view", "contribute");
+      seoTitle = "Submit Question Papers & Feedback — PYQ Hub";
+    } else if (selectedSubject !== "all" && COURSE_MAP[selectedSubject]) {
+      const c = COURSE_MAP[selectedSubject];
+      params.set("subject", c.code);
+      seoTitle = `${c.name} (${c.code}) PYQs — PYQ Hub`;
+      seoDescription = `Download ${c.name} (${c.code} · ${c.shortName}) IITM BS Diploma Quiz 1, Quiz 2, and End-Term (FN & AN) previous year question paper PDFs across all terms.`;
+    } else if (selectedYear !== "all" && selectedTerm !== "all") {
+      const isDefaultHome =
+        selectedYear === LATEST_COMPLETED_TERM?.year &&
+        selectedTerm === LATEST_COMPLETED_TERM?.term;
+      if (!isDefaultHome) {
+        params.set("term", `${selectedYear}-${selectedTerm}`);
+        seoTitle = `${selectedTerm} ${selectedYear} IITM BS Diploma PYQs — PYQ Hub`;
+        seoDescription = `Free ${selectedTerm} ${selectedYear} IITM BS Diploma Quiz 1, Quiz 2, and End-Term (FN & AN) question paper PDFs for all Data Science and Programming courses.`;
+      }
+    } else if (selectedYear === "all" && selectedTerm === "all") {
+      params.set("term", "all");
+    }
+
+    const queryStr = params.toString();
+    const nextPath = queryStr ? `${window.location.pathname}?${queryStr}` : window.location.pathname;
+    if (`${window.location.pathname}${window.location.search}` !== nextPath) {
+      window.history.replaceState(null, "", nextPath);
+    }
+
+    document.title = seoTitle;
+
+    const descTag = document.querySelector('meta[name="description"]');
+    if (descTag) descTag.setAttribute("content", seoDescription);
+
+    const canonicalUrl = `${window.location.origin}${nextPath}`;
+    let canonicalLink = document.querySelector<HTMLLinkElement>('link[rel="canonical"]');
+    if (!canonicalLink) {
+      canonicalLink = document.createElement("link");
+      canonicalLink.setAttribute("rel", "canonical");
+      document.head.appendChild(canonicalLink);
+    }
+    canonicalLink.setAttribute("href", canonicalUrl);
+
+    let ogUrlMeta = document.querySelector<HTMLMetaElement>('meta[property="og:url"]');
+    if (!ogUrlMeta) {
+      ogUrlMeta = document.createElement("meta");
+      ogUrlMeta.setAttribute("property", "og:url");
+      document.head.appendChild(ogUrlMeta);
+    }
+    ogUrlMeta.setAttribute("content", canonicalUrl);
+  }, [activeView, selectedSubject, selectedYear, selectedTerm]);
 
   const handleYearChange = (year: number | "all") => {
     setSelectedYear(year);
@@ -732,6 +870,42 @@ export default function App() {
                 </motion.div>
               )}
             </AnimatePresence>
+
+            {/* Minimal SEO & Student FAQ Footer */}
+            <footer className="mt-10 border-t border-slate-900/[0.06] pt-6 pb-4 dark:border-white/[0.07]">
+              <div className="flex flex-col gap-4">
+                <div className="flex flex-wrap items-baseline justify-between gap-2">
+                  <h2 className="font-display text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-zinc-400">
+                    About PYQ Hub · IITM BS Diploma Archive
+                  </h2>
+                  <span className="text-xs text-slate-400 dark:text-zinc-500">
+                    16 Terms (Sep 2021 – Sep 2026) · 13 Courses · 622 PDFs
+                  </span>
+                </div>
+                <p className="max-w-4xl text-xs leading-relaxed text-slate-500 dark:text-zinc-400">
+                  PYQ Hub is a free, zero-login archive of IIT Madras BS Diploma previous year
+                  question papers covering Quiz 1, Quiz 2, and End-Term (Forenoon &amp; Afternoon)
+                  exams across Data Science (MLF, MLT, MLP, BDM, BA, TDS, DL &amp; GenAI) and
+                  Programming (DBMS, PDSA, MAD I, Java, MAD II, System Commands).
+                </p>
+
+                <div className="grid grid-cols-1 gap-2 md:grid-cols-2">
+                  {SEO_FAQS.map((item) => (
+                    <details
+                      key={item.q}
+                      className="group rounded-xl border border-white/80 bg-white/50 px-3.5 py-2.5 text-xs backdrop-blur-lg transition-colors open:bg-white/75 dark:border-white/[0.07] dark:bg-[#14161D]/65 dark:open:bg-[#171920]/90"
+                    >
+                      <summary className="cursor-pointer list-none font-semibold text-slate-700 transition-colors group-hover:text-indigo-600 dark:text-zinc-200 dark:group-hover:text-white">
+                        {item.q}
+                      </summary>
+                      <p className="mt-1.5 leading-relaxed text-slate-500 dark:text-zinc-400">
+                        {item.a}
+                      </p>
+                    </details>
+                  ))}
+                </div>
+              </div>
+            </footer>
           </main>
         </div>
 
