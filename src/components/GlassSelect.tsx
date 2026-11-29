@@ -135,7 +135,7 @@ export function GlassSelect({
         aria-controls={listboxId}
         onClick={() => setOpen((prev) => !prev)}
         onKeyDown={handleKeyDown}
-        className={`flex h-10 w-full items-center justify-between gap-2 rounded-xl border px-3 text-left text-sm font-medium transition-all focus:outline-none focus:ring-2 focus:ring-indigo-500/15 ${
+        className={`flex h-10 w-full cursor-pointer items-center justify-between gap-2 rounded-xl border px-3 text-left text-sm font-medium transition-all focus:outline-none focus:ring-2 focus:ring-indigo-500/15 ${
           open
             ? "border-indigo-400/80 bg-white/95 text-slate-900 shadow-[inset_0_1px_0_rgba(255,255,255,0.95),0_4px_14px_-6px_rgba(79,70,229,0.2)] dark:border-white/[0.24] dark:bg-[#171921] dark:text-white dark:shadow-none"
             : "border-white/80 bg-white/65 text-slate-800 shadow-[inset_0_1px_2px_rgba(15,23,42,0.03)] hover:border-indigo-200/90 hover:bg-white/85 dark:border-white/[0.09] dark:bg-[#0D0E13] dark:text-zinc-100 dark:shadow-none dark:hover:border-white/[0.18] dark:hover:bg-[#12141B]"
@@ -203,18 +203,22 @@ export function GlassSelect({
                         onChange(opt.value);
                         setOpen(false);
                       }}
-                      className={`flex w-full items-center justify-between gap-3 rounded-xl px-2.5 py-2 text-left text-[13px] transition-colors ${
+                      className={`group flex w-full cursor-pointer items-center justify-between gap-3 rounded-xl px-2.5 py-2 text-left text-[13px] transition-all duration-150 ease-out active:scale-[0.99] ${
                         isSelected
-                          ? "bg-indigo-50/90 font-semibold text-indigo-700 shadow-[inset_0_0_0_1px_rgba(99,102,241,0.16)] dark:bg-[#242733] dark:text-white dark:shadow-none"
+                          ? "bg-indigo-50/95 font-semibold text-indigo-700 shadow-[inset_0_0_0_1px_rgba(99,102,241,0.22)] dark:bg-indigo-500/[0.18] dark:text-white dark:shadow-[inset_0_0_0_1px_rgba(129,140,248,0.3)]"
                           : isHighlighted
-                          ? "bg-white/80 text-slate-900 dark:bg-white/[0.06] dark:text-zinc-100"
-                          : "text-slate-700 hover:bg-white/75 dark:text-zinc-300 dark:hover:bg-white/[0.05]"
+                          ? "bg-slate-900/[0.065] text-slate-950 shadow-[inset_0_0_0_1px_rgba(15,23,42,0.06)] dark:bg-white/[0.09] dark:text-white dark:shadow-[inset_0_0_0_1px_rgba(255,255,255,0.08)]"
+                          : "text-slate-700 hover:bg-slate-900/[0.065] hover:text-slate-950 dark:text-zinc-300 dark:hover:bg-white/[0.09] dark:hover:text-white"
                       }`}
                     >
-                      <span className="flex min-w-0 items-center gap-2">
+                      <span
+                        className={`flex min-w-0 items-center gap-2 transition-transform duration-150 ease-out ${
+                          isHighlighted && !isSelected ? "translate-x-1" : "translate-x-0"
+                        }`}
+                      >
                         {opt.code && (
                           <span
-                            className={`shrink-0 font-mono text-[11px] font-semibold ${
+                            className={`shrink-0 font-mono text-[11px] font-semibold transition-colors duration-150 ${
                               opt.codeTone === "teal"
                                 ? "text-teal-600 dark:text-teal-300"
                                 : "text-indigo-600 dark:text-indigo-300"

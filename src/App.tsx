@@ -889,20 +889,27 @@ export default function App() {
                   Programming (DBMS, PDSA, MAD I, Java, MAD II, System Commands).
                 </p>
 
-                <div className="grid grid-cols-1 gap-2 md:grid-cols-2">
-                  {SEO_FAQS.map((item) => (
-                    <details
-                      key={item.q}
-                      className="group rounded-xl border border-white/80 bg-white/50 px-3.5 py-2.5 text-xs backdrop-blur-lg transition-colors open:bg-white/75 dark:border-white/[0.07] dark:bg-[#14161D]/65 dark:open:bg-[#171920]/90"
-                    >
-                      <summary className="cursor-pointer list-none font-semibold text-slate-700 transition-colors group-hover:text-indigo-600 dark:text-zinc-200 dark:group-hover:text-white">
-                        {item.q}
-                      </summary>
-                      <p className="mt-1.5 leading-relaxed text-slate-500 dark:text-zinc-400">
-                        {item.a}
-                      </p>
-                    </details>
-                  ))}
+                <div className="grid grid-cols-1 items-start gap-2 md:grid-cols-2">
+                  {[SEO_FAQS.slice(0, Math.ceil(SEO_FAQS.length / 2)), SEO_FAQS.slice(Math.ceil(SEO_FAQS.length / 2))].map(
+                    (colItems, colIdx) => (
+                      <div key={colIdx} className="flex flex-col gap-2">
+                        {colItems.map((item) => (
+                          <details
+                            key={item.q}
+                            className="group rounded-xl border border-white/80 bg-white/50 px-3.5 py-2.5 text-xs backdrop-blur-lg transition-colors open:bg-white/75 dark:border-white/[0.07] dark:bg-[#14161D]/65 dark:open:bg-[#171920]/90"
+                          >
+                            <summary className="flex cursor-pointer list-none items-start justify-between gap-2.5 font-semibold text-slate-700 transition-colors group-hover:text-indigo-600 [&::-webkit-details-marker]:hidden dark:text-zinc-200 dark:group-hover:text-white">
+                              <span>{item.q}</span>
+                              <ChevronRight className="mt-0.5 h-3.5 w-3.5 shrink-0 text-slate-400 transition-transform duration-150 group-open:rotate-90 group-open:text-indigo-500 dark:text-zinc-500 dark:group-open:text-indigo-300" />
+                            </summary>
+                            <p className="mt-1.5 leading-relaxed text-slate-500 dark:text-zinc-400">
+                              {item.a}
+                            </p>
+                          </details>
+                        ))}
+                      </div>
+                    )
+                  )}
                 </div>
               </div>
             </footer>

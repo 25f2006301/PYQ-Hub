@@ -288,9 +288,9 @@ export function FilterBar({
                     — showing live filtered results below.
                   </div>
                 ) : (
-                  <div className="max-h-72 overflow-y-auto py-1.5">
-                    <div className="px-3.5 pb-1 pt-1 text-[10.5px] font-semibold uppercase tracking-wider text-slate-400 dark:text-zinc-500">
-                      Suggestions · Press Enter to select
+                  <div className="max-h-72 overflow-y-auto p-1.5">
+                    <div className="px-2.5 pb-1 pt-1 text-[10.5px] font-semibold uppercase tracking-wider text-slate-400 dark:text-zinc-500">
+                      Suggestions
                     </div>
                     {suggestions.map((item, idx) => {
                       const isActive = idx === highlightedIdx;
@@ -307,10 +307,10 @@ export function FilterBar({
                               e.preventDefault();
                               applySuggestion(item);
                             }}
-                            className={`flex w-full items-center justify-between gap-3 px-3.5 py-2.5 text-left transition-colors ${
+                            className={`flex w-full cursor-pointer items-center justify-between gap-3 rounded-xl px-2.5 py-2 text-left transition-all duration-150 ease-out active:scale-[0.99] ${
                               isActive
-                                ? "bg-indigo-50/90 dark:bg-white/[0.08]"
-                                : "hover:bg-slate-50 dark:hover:bg-white/[0.05]"
+                                ? "bg-slate-900/[0.065] shadow-[inset_0_0_0_1px_rgba(15,23,42,0.05)] dark:bg-white/[0.08] dark:shadow-[inset_0_0_0_1px_rgba(255,255,255,0.06)]"
+                                : "hover:bg-slate-900/[0.05] dark:hover:bg-white/[0.05]"
                             }`}
                           >
                             <div className="flex min-w-0 items-center gap-3">
@@ -344,10 +344,14 @@ export function FilterBar({
                                 </div>
                               </div>
                             </div>
-                            <span className="flex shrink-0 items-center gap-1 text-[11px] font-medium text-indigo-600 dark:text-indigo-300">
-                              <span className="hidden sm:inline">Filter subject</span>
-                              <ArrowRight className="h-3.5 w-3.5" />
-                            </span>
+                            <ArrowRight
+                              aria-hidden="true"
+                              className={`h-3.5 w-3.5 shrink-0 transition-all duration-150 ease-out ${
+                                isActive
+                                  ? "translate-x-0 text-indigo-600 opacity-100 dark:text-indigo-300"
+                                  : "-translate-x-1 text-slate-400 opacity-0 dark:text-zinc-500"
+                              }`}
+                            />
                           </button>
                         );
                       }
@@ -363,10 +367,10 @@ export function FilterBar({
                             e.preventDefault();
                             applySuggestion(item);
                           }}
-                          className={`flex w-full items-center justify-between gap-3 px-3.5 py-2.5 text-left transition-colors ${
+                          className={`flex w-full cursor-pointer items-center justify-between gap-3 rounded-xl px-2.5 py-2 text-left transition-all duration-150 ease-out active:scale-[0.99] ${
                             isActive
-                              ? "bg-indigo-50/90 dark:bg-white/[0.08]"
-                              : "hover:bg-slate-50 dark:hover:bg-white/[0.05]"
+                              ? "bg-slate-900/[0.065] shadow-[inset_0_0_0_1px_rgba(15,23,42,0.05)] dark:bg-white/[0.08] dark:shadow-[inset_0_0_0_1px_rgba(255,255,255,0.06)]"
+                              : "hover:bg-slate-900/[0.05] dark:hover:bg-white/[0.05]"
                           }`}
                         >
                           <div className="flex min-w-0 items-center gap-3">
@@ -392,10 +396,14 @@ export function FilterBar({
                               </div>
                             </div>
                           </div>
-                          <span className="flex shrink-0 items-center gap-1 text-[11px] font-medium text-indigo-600 dark:text-indigo-300">
-                            <span className="hidden sm:inline">Jump to term</span>
-                            <ArrowRight className="h-3.5 w-3.5" />
-                          </span>
+                          <ArrowRight
+                            aria-hidden="true"
+                            className={`h-3.5 w-3.5 shrink-0 transition-all duration-150 ease-out ${
+                              isActive
+                                ? "translate-x-0 text-indigo-600 opacity-100 dark:text-indigo-300"
+                                : "-translate-x-1 text-slate-400 opacity-0 dark:text-zinc-500"
+                            }`}
+                          />
                         </button>
                       );
                     })}
