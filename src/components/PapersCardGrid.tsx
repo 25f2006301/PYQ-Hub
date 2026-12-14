@@ -1,3 +1,4 @@
+import { memo } from "react";
 import { motion } from "motion/react";
 import { ArrowRight, Calendar, CheckCircle2 } from "lucide-react";
 import {
@@ -20,7 +21,10 @@ interface PapersCardGridProps {
   onSelectSubject: (courseCode: string) => void;
 }
 
-export function PapersCardGrid({
+const CARD_BASE_CLASS =
+  "flex flex-col justify-between rounded-2xl border border-white/90 bg-white/78 p-4 shadow-[inset_0_1px_0_rgba(255,255,255,0.95),0_10px_28px_-16px_rgba(79,70,229,0.14),0_2px_6px_-2px_rgba(15,23,42,0.04)] transition-colors duration-150 [contain:layout_style] hover:border-white hover:bg-white/90 dark:border-white/[0.08] dark:bg-[#14161D]/92 dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.06),0_12px_28px_-16px_rgba(0,0,0,0.65)] dark:hover:border-white/[0.15] dark:hover:bg-[#161820] sm:p-5";
+
+export const PapersCardGrid = memo(function PapersCardGrid({
   records,
   selectedExam,
   bookmarks,
@@ -56,24 +60,14 @@ export function PapersCardGrid({
         }
         const allPracticed = availableCount > 0 && solvedCount === availableCount;
 
-        return (
-          <motion.article
-            key={record.id}
-            initial={{ opacity: 0, y: 8 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{
-              duration: 0.18,
-              delay: Math.min(index * 0.018, 0.2),
-              ease: "easeOut",
-            }}
-            className="flex flex-col justify-between rounded-2xl border border-white/85 bg-white/62 p-4 shadow-[inset_0_1px_0_rgba(255,255,255,0.94),0_12px_32px_-16px_rgba(79,70,229,0.16),0_2px_6px_-2px_rgba(15,23,42,0.04)] backdrop-blur-xl backdrop-saturate-150 transition-all duration-200 hover:border-white hover:bg-white/75 hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.98),0_16px_38px_-14px_rgba(79,70,229,0.22)] dark:border-white/[0.08] dark:bg-[#14161D]/78 dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.06),0_14px_34px_-16px_rgba(0,0,0,0.7)] dark:hover:border-white/[0.15] dark:hover:bg-[#161820]/88 dark:hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.08),0_18px_40px_-14px_rgba(0,0,0,0.8)] sm:p-5"
-          >
+        const cardContent = (
+          <>
             {/* Card header */}
             <div className="flex items-start justify-between gap-3 border-b border-slate-900/[0.06] pb-3.5 dark:border-white/[0.07]">
               <button
                 type="button"
                 onClick={() => onSelectSubject(course.code)}
-                className="group/title min-w-0 text-left focus:outline-none"
+                className="group/title min-w-0 cursor-pointer text-left focus:outline-none"
               >
                 <div className="flex items-start gap-1.5 text-[15px] font-bold leading-snug text-slate-900 transition-colors group-hover/title:text-indigo-600 dark:text-white dark:group-hover/title:text-indigo-300">
                   <span>{course.name}</span>
@@ -156,9 +150,36 @@ export function PapersCardGrid({
                 );
               })}
             </div>
+          </>
+        );
+
+        if (index >= 12) {
+          return (
+            <article
+              key={record.id}
+              className={`${CARD_BASE_CLASS} [content-visibility:auto] [contain-intrinsic-size:auto_230px]`}
+            >
+              {cardContent}
+            </article>
+          );
+        }
+
+        return (
+          <motion.article
+            key={record.id}
+            initial={{ opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{
+              duration: 0.16,
+              delay: Math.min(index * 0.014, 0.14),
+              ease: "easeOut",
+            }}
+            className={CARD_BASE_CLASS}
+          >
+            {cardContent}
           </motion.article>
         );
       })}
     </div>
   );
-}
+});

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { memo, useState } from "react";
 import {
   ArrowUpRight,
   Bookmark,
@@ -58,7 +58,7 @@ interface SlotThemeStyles {
 const SLOT_STYLES: Record<ExamSlotKey, SlotThemeStyles> = {
   q1: {
     container:
-      "border-slate-200/85 bg-white/78 backdrop-blur-md shadow-[inset_10px_0_18px_-14px_rgba(99,102,241,0.18),0_2px_8px_-4px_rgba(15,23,42,0.06)] hover:border-indigo-300/80 hover:bg-white/95 hover:shadow-[inset_12px_0_20px_-14px_rgba(99,102,241,0.26),0_8px_18px_-10px_rgba(79,70,229,0.2)] dark:border-white/[0.07] dark:bg-[#171920] dark:shadow-[inset_10px_0_18px_-14px_rgba(129,140,248,0.22)] dark:hover:border-[#818CF8]/40 dark:hover:bg-[#1C1F28] dark:hover:shadow-[inset_12px_0_20px_-14px_rgba(129,140,248,0.3)]",
+      "border-slate-200/85 bg-white/88 shadow-[inset_10px_0_18px_-14px_rgba(99,102,241,0.18),0_2px_8px_-4px_rgba(15,23,42,0.06)] hover:border-indigo-300/80 hover:bg-white dark:border-white/[0.07] dark:bg-[#171920] dark:shadow-[inset_10px_0_18px_-14px_rgba(129,140,248,0.22)] dark:hover:border-[#818CF8]/40 dark:hover:bg-[#1C1F28]",
     accentBar:
       "bg-gradient-to-b from-indigo-400 to-indigo-600 dark:from-[#818CF8] dark:to-[#5B5CE6]",
     label: "text-indigo-600 dark:text-[#A5B4FC]",
@@ -69,7 +69,7 @@ const SLOT_STYLES: Record<ExamSlotKey, SlotThemeStyles> = {
   },
   q2: {
     container:
-      "border-slate-200/85 bg-white/78 backdrop-blur-md shadow-[inset_10px_0_18px_-14px_rgba(14,165,233,0.18),0_2px_8px_-4px_rgba(15,23,42,0.06)] hover:border-sky-300/80 hover:bg-white/95 hover:shadow-[inset_12px_0_20px_-14px_rgba(14,165,233,0.26),0_8px_18px_-10px_rgba(2,132,199,0.2)] dark:border-white/[0.07] dark:bg-[#171920] dark:shadow-[inset_10px_0_18px_-14px_rgba(56,189,248,0.2)] dark:hover:border-[#38BDF8]/40 dark:hover:bg-[#1C1F28] dark:hover:shadow-[inset_12px_0_20px_-14px_rgba(56,189,248,0.28)]",
+      "border-slate-200/85 bg-white/88 shadow-[inset_10px_0_18px_-14px_rgba(14,165,233,0.18),0_2px_8px_-4px_rgba(15,23,42,0.06)] hover:border-sky-300/80 hover:bg-white dark:border-white/[0.07] dark:bg-[#171920] dark:shadow-[inset_10px_0_18px_-14px_rgba(56,189,248,0.2)] dark:hover:border-[#38BDF8]/40 dark:hover:bg-[#1C1F28]",
     accentBar:
       "bg-gradient-to-b from-sky-400 to-blue-600 dark:from-[#38BDF8] dark:to-[#2563EB]",
     label: "text-sky-600 dark:text-[#7DD3FC]",
@@ -80,7 +80,7 @@ const SLOT_STYLES: Record<ExamSlotKey, SlotThemeStyles> = {
   },
   q3: {
     container:
-      "border-slate-200/85 bg-white/78 backdrop-blur-md shadow-[inset_10px_0_18px_-14px_rgba(59,130,246,0.18),0_2px_8px_-4px_rgba(15,23,42,0.06)] hover:border-blue-300/80 hover:bg-white/95 hover:shadow-[inset_12px_0_20px_-14px_rgba(59,130,246,0.26),0_8px_18px_-10px_rgba(37,99,235,0.2)] dark:border-white/[0.07] dark:bg-[#171920] dark:shadow-[inset_10px_0_18px_-14px_rgba(96,165,250,0.2)] dark:hover:border-[#60A5FA]/40 dark:hover:bg-[#1C1F28] dark:hover:shadow-[inset_12px_0_20px_-14px_rgba(96,165,250,0.28)]",
+      "border-slate-200/85 bg-white/88 shadow-[inset_10px_0_18px_-14px_rgba(59,130,246,0.18),0_2px_8px_-4px_rgba(15,23,42,0.06)] hover:border-blue-300/80 hover:bg-white dark:border-white/[0.07] dark:bg-[#171920] dark:shadow-[inset_10px_0_18px_-14px_rgba(96,165,250,0.2)] dark:hover:border-[#60A5FA]/40 dark:hover:bg-[#1C1F28]",
     accentBar:
       "bg-gradient-to-b from-blue-400 to-blue-600 dark:from-[#60A5FA] dark:to-[#3B82F6]",
     label: "text-blue-600 dark:text-[#93C5FD]",
@@ -91,7 +91,7 @@ const SLOT_STYLES: Record<ExamSlotKey, SlotThemeStyles> = {
   },
   fn: {
     container:
-      "border-slate-200/85 bg-white/78 backdrop-blur-md shadow-[inset_10px_0_18px_-14px_rgba(139,92,246,0.18),0_2px_8px_-4px_rgba(15,23,42,0.06)] hover:border-violet-300/80 hover:bg-white/95 hover:shadow-[inset_12px_0_20px_-14px_rgba(139,92,246,0.26),0_8px_18px_-10px_rgba(124,58,237,0.2)] dark:border-white/[0.07] dark:bg-[#171920] dark:shadow-[inset_10px_0_18px_-14px_rgba(167,139,250,0.2)] dark:hover:border-[#A78BFA]/40 dark:hover:bg-[#1C1F28] dark:hover:shadow-[inset_12px_0_20px_-14px_rgba(167,139,250,0.28)]",
+      "border-slate-200/85 bg-white/88 shadow-[inset_10px_0_18px_-14px_rgba(139,92,246,0.18),0_2px_8px_-4px_rgba(15,23,42,0.06)] hover:border-violet-300/80 hover:bg-white dark:border-white/[0.07] dark:bg-[#171920] dark:shadow-[inset_10px_0_18px_-14px_rgba(167,139,250,0.2)] dark:hover:border-[#A78BFA]/40 dark:hover:bg-[#1C1F28]",
     accentBar:
       "bg-gradient-to-b from-violet-400 to-violet-700 dark:from-[#A78BFA] dark:to-[#6D28D9]",
     label: "text-violet-600 dark:text-[#C4B5FD]",
@@ -102,7 +102,7 @@ const SLOT_STYLES: Record<ExamSlotKey, SlotThemeStyles> = {
   },
   an: {
     container:
-      "border-slate-200/85 bg-white/78 backdrop-blur-md shadow-[inset_10px_0_18px_-14px_rgba(249,115,22,0.18),0_2px_8px_-4px_rgba(15,23,42,0.06)] hover:border-orange-300/80 hover:bg-white/95 hover:shadow-[inset_12px_0_20px_-14px_rgba(249,115,22,0.26),0_8px_18px_-10px_rgba(234,88,12,0.18)] dark:border-white/[0.07] dark:bg-[#171920] dark:shadow-[inset_10px_0_18px_-14px_rgba(251,146,60,0.2)] dark:hover:border-[#FB923C]/40 dark:hover:bg-[#1C1F28] dark:hover:shadow-[inset_12px_0_20px_-14px_rgba(251,146,60,0.28)]",
+      "border-slate-200/85 bg-white/88 shadow-[inset_10px_0_18px_-14px_rgba(249,115,22,0.18),0_2px_8px_-4px_rgba(15,23,42,0.06)] hover:border-orange-300/80 hover:bg-white dark:border-white/[0.07] dark:bg-[#171920] dark:shadow-[inset_10px_0_18px_-14px_rgba(251,146,60,0.2)] dark:hover:border-[#FB923C]/40 dark:hover:bg-[#1C1F28]",
     accentBar:
       "bg-gradient-to-b from-orange-400 to-orange-600 dark:from-[#FB923C] dark:to-[#C2410C]",
     label: "text-orange-600 dark:text-[#FDBA74]",
@@ -113,7 +113,7 @@ const SLOT_STYLES: Record<ExamSlotKey, SlotThemeStyles> = {
   },
 };
 
-export function PaperSlotCell({
+export const PaperSlotCell = memo(function PaperSlotCell({
   recordId,
   slot,
   paper,
@@ -146,7 +146,7 @@ export function PaperSlotCell({
     return (
       <div
         title="Content is currently being updated for future release"
-        className="flex min-h-[76px] min-w-0 flex-col justify-between overflow-hidden rounded-xl border border-dashed border-indigo-300/65 bg-white/45 px-3.5 py-2.5 text-slate-600 backdrop-blur-sm dark:border-white/[0.12] dark:bg-[#14151B] dark:text-zinc-400"
+        className="flex min-h-[76px] min-w-0 flex-col justify-between overflow-hidden rounded-xl border border-dashed border-indigo-300/65 bg-white/65 px-3.5 py-2.5 text-slate-600 dark:border-white/[0.12] dark:bg-[#14151B] dark:text-zinc-400"
       >
         <div className="flex min-w-0 items-center justify-between gap-2">
           <span className="truncate text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-zinc-400">
@@ -163,7 +163,7 @@ export function PaperSlotCell({
 
   if (paper.status === "no_exam") {
     return (
-      <div className="flex min-h-[76px] min-w-0 flex-col justify-between overflow-hidden rounded-xl border border-white/70 bg-slate-100/45 px-3.5 py-2.5 text-slate-400 backdrop-blur-sm dark:border-white/[0.06] dark:bg-[#121318] dark:text-zinc-500">
+      <div className="flex min-h-[76px] min-w-0 flex-col justify-between overflow-hidden rounded-xl border border-white/80 bg-slate-100/65 px-3.5 py-2.5 text-slate-400 dark:border-white/[0.06] dark:bg-[#121318] dark:text-zinc-500">
         <div className="flex min-w-0 items-center justify-between gap-2">
           <span className="truncate text-[11px] font-semibold uppercase tracking-wider text-slate-400/80 dark:text-zinc-500">
             {slotTitle}
@@ -179,7 +179,7 @@ export function PaperSlotCell({
 
   if (paper.status === "not_applicable") {
     return (
-      <div className="flex min-h-[76px] min-w-0 flex-col justify-between overflow-hidden rounded-xl border border-white/55 bg-white/32 px-3.5 py-2.5 text-slate-400 backdrop-blur-sm dark:border-white/[0.05] dark:bg-[#101116] dark:text-zinc-600">
+      <div className="flex min-h-[76px] min-w-0 flex-col justify-between overflow-hidden rounded-xl border border-white/65 bg-white/50 px-3.5 py-2.5 text-slate-400 dark:border-white/[0.05] dark:bg-[#101116] dark:text-zinc-600">
         <span className="truncate text-[11px] font-semibold uppercase tracking-wider opacity-65">
           {slotTitle}
         </span>
@@ -190,9 +190,9 @@ export function PaperSlotCell({
 
   return (
     <div
-      className={`@container group relative flex min-h-[76px] min-w-0 flex-col justify-between overflow-hidden rounded-xl border py-2.5 pl-4 pr-3.5 transition-all duration-200 hover:-translate-y-0.5 ${
+      className={`@container group relative flex min-h-[76px] min-w-0 flex-col justify-between overflow-hidden rounded-xl border py-2.5 pl-4 pr-3.5 transition-[transform,border-color,background-color] duration-150 [@media(hover:hover)]:hover:-translate-y-0.5 ${
         isSolved
-          ? "border-emerald-200/90 bg-white/82 backdrop-blur-md shadow-[inset_10px_0_18px_-14px_rgba(16,185,129,0.22),0_2px_8px_-4px_rgba(16,185,129,0.1)] hover:border-emerald-300/90 hover:bg-white/95 dark:border-emerald-400/25 dark:bg-[#171920] dark:shadow-[inset_10px_0_18px_-14px_rgba(16,185,129,0.22)] dark:hover:border-emerald-400/45 dark:hover:bg-[#1C1F28]"
+          ? "border-emerald-200/90 bg-white/90 shadow-[inset_10px_0_18px_-14px_rgba(16,185,129,0.22),0_2px_8px_-4px_rgba(16,185,129,0.1)] hover:border-emerald-300/90 hover:bg-white dark:border-emerald-400/25 dark:bg-[#171920] dark:shadow-[inset_10px_0_18px_-14px_rgba(16,185,129,0.22)] dark:hover:border-emerald-400/45 dark:hover:bg-[#1C1F28]"
           : themeStyle.container
       }`}
     >
@@ -316,16 +316,16 @@ export function PaperSlotCell({
 
           {/* Open PDF arrow indicator */}
           <span
-            className={`pointer-events-none flex h-6 w-6 shrink-0 items-center justify-center rounded-lg transition-all duration-200 ${
+            className={`pointer-events-none flex h-6 w-6 shrink-0 items-center justify-center rounded-lg transition-colors duration-150 ${
               isSolved
                 ? "bg-emerald-200/70 text-emerald-700 group-hover:bg-emerald-600 group-hover:text-white dark:bg-emerald-400/20 dark:text-emerald-300 dark:group-hover:bg-emerald-500 dark:group-hover:text-white"
                 : themeStyle.arrowBox
             }`}
           >
-            <ArrowUpRight className="h-3.5 w-3.5 transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+            <ArrowUpRight className="h-3.5 w-3.5 transition-transform duration-150 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
           </span>
         </div>
       </div>
     </div>
   );
-}
+});

@@ -23,6 +23,15 @@ import { GlassSelect, type GlassSelectOption } from "./GlassSelect";
 
 export type ExamFilterValue = "all" | ExamSlotKey;
 
+const SNAPPY_SLIDE_SPRING = {
+  type: "spring" as const,
+  stiffness: 460,
+  damping: 38,
+  mass: 0.8,
+};
+
+const TRACK_OPTIONS: readonly ("all" | CourseTrack)[] = ["all", "Data Science", "Programming"];
+
 interface FilterBarProps {
   searchRef: RefObject<HTMLInputElement | null>;
   searchQuery: string;
@@ -225,7 +234,7 @@ export function FilterBar({
       {/* Dedicated backdrop layer so child dropdowns can independently apply real backdrop-blur over page content */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 -z-10 rounded-2xl border border-white/85 bg-white/62 shadow-[inset_0_1px_0_rgba(255,255,255,0.95),0_14px_34px_-14px_rgba(79,70,229,0.16),0_2px_8px_-3px_rgba(15,23,42,0.04)] backdrop-blur-2xl backdrop-saturate-150 dark:border-white/[0.08] dark:bg-[#14161D]/78 dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.06),0_14px_34px_-16px_rgba(0,0,0,0.7)]"
+        className="pointer-events-none absolute inset-0 -z-10 rounded-2xl border border-white/90 bg-white/78 shadow-[inset_0_1px_0_rgba(255,255,255,0.95),0_12px_30px_-14px_rgba(79,70,229,0.14),0_2px_8px_-3px_rgba(15,23,42,0.04)] dark:border-white/[0.08] dark:bg-[#14161D]/92 dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.06),0_12px_30px_-16px_rgba(0,0,0,0.68)]"
       />
       {/* Top Row: Search with Live Suggestions + Quick Track Toggle */}
       <div className="flex flex-col gap-3 md:flex-row md:items-center">
@@ -277,7 +286,7 @@ export function FilterBar({
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: 4 }}
                 transition={{ duration: 0.14, ease: "easeOut" }}
-                className="absolute left-0 right-0 top-[calc(100%+6px)] z-50 overflow-hidden rounded-2xl border border-white/95 bg-white/92 shadow-[inset_0_1px_0_rgba(255,255,255,1),0_24px_52px_-14px_rgba(15,23,42,0.22),0_4px_14px_-4px_rgba(79,70,229,0.12)] backdrop-blur-3xl backdrop-saturate-150 dark:border-white/[0.12] dark:bg-[#171921]/98 dark:shadow-[0_24px_56px_-12px_rgba(0,0,0,0.88)]"
+                className="absolute left-0 right-0 top-[calc(100%+6px)] z-50 overflow-hidden rounded-2xl border border-white/95 bg-white/95 shadow-[inset_0_1px_0_rgba(255,255,255,1),0_24px_52px_-14px_rgba(15,23,42,0.22),0_4px_14px_-4px_rgba(79,70,229,0.12)] backdrop-blur-md dark:border-white/[0.12] dark:bg-[#171921]/98 dark:shadow-[0_24px_56px_-12px_rgba(0,0,0,0.88)]"
               >
                 {suggestions.length === 0 ? (
                   <div className="px-4 py-3 text-xs text-slate-500 dark:text-zinc-400">
@@ -418,18 +427,28 @@ export function FilterBar({
         <div
           role="group"
           aria-label="Filter by course track"
-          className="grid grid-cols-3 rounded-xl border border-white/75 bg-slate-900/[0.045] p-1 text-xs font-medium backdrop-blur-md dark:border-white/[0.09] dark:bg-[#0D0E13] md:w-auto md:shrink-0"
+          className="relative grid grid-cols-3 rounded-xl border border-white/75 bg-slate-900/[0.045] p-1 text-xs font-medium dark:border-white/[0.09] dark:bg-[#0D0E13] md:w-auto md:shrink-0"
         >
-          {(["all", "Data Science", "Programming"] as const).map((track) => {
+          <motion.span
+            aria-hidden="true"
+            initial={false}
+            animate={{
+              x: `${Math.max(0, TRACK_OPTIONS.indexOf(selectedTrack)) * 100}%`,
+            }}
+            transition={SNAPPY_SLIDE_SPRING}
+            className="pointer-events-none absolute inset-y-1 left-1 z-0 w-[calc((100%-8px)/3)] rounded-lg bg-white/95 shadow-[0_2px_8px_-2px_rgba(79,70,229,0.2),0_1px_2px_rgba(15,23,42,0.04)] dark:bg-[#232631] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.08)]"
+          />
+          {TRACK_OPTIONS.map((track) => {
             const active = selectedTrack === track;
             return (
               <button
                 key={track}
                 type="button"
+                aria-pressed={active}
                 onClick={() => onTrackChange(track)}
-                className={`rounded-lg px-3 py-2 transition-all duration-150 ${
+                className={`relative z-10 cursor-pointer rounded-lg px-3 py-2 transition-colors duration-150 ${
                   active
-                    ? "bg-white/95 text-indigo-700 shadow-[0_2px_8px_-2px_rgba(79,70,229,0.2),0_1px_2px_rgba(15,23,42,0.04)] dark:bg-[#232631] dark:text-white dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.08)]"
+                    ? "text-indigo-700 dark:text-white"
                     : "text-slate-600 hover:text-slate-900 dark:text-zinc-400 dark:hover:text-zinc-100"
                 }`}
               >
@@ -469,14 +488,28 @@ export function FilterBar({
           <div
             role="group"
             aria-label="Filter by term"
-            className="flex h-10 items-center rounded-xl border border-white/75 bg-slate-900/[0.045] p-1 text-xs font-medium backdrop-blur-md dark:border-white/[0.09] dark:bg-[#0D0E13]"
+            className="relative grid h-10 grid-cols-4 items-center rounded-xl border border-white/75 bg-slate-900/[0.045] p-1 text-xs font-medium dark:border-white/[0.09] dark:bg-[#0D0E13]"
           >
+            <motion.span
+              aria-hidden="true"
+              initial={false}
+              animate={{
+                x: `${
+                  (selectedTerm === "all"
+                    ? 0
+                    : Math.max(0, ALL_SEASONS.indexOf(selectedTerm) + 1)) * 100
+                }%`,
+              }}
+              transition={SNAPPY_SLIDE_SPRING}
+              className="pointer-events-none absolute inset-y-1 left-1 z-0 w-[calc((100%-8px)/4)] rounded-lg bg-white/95 shadow-[0_2px_8px_-2px_rgba(79,70,229,0.2),0_1px_2px_rgba(15,23,42,0.04)] dark:bg-[#232631] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.08)]"
+            />
             <button
               type="button"
+              aria-pressed={selectedTerm === "all"}
               onClick={() => onTermChange("all")}
-              className={`flex-1 rounded-lg py-1.5 transition-all ${
+              className={`relative z-10 flex h-full cursor-pointer items-center justify-center rounded-lg transition-colors ${
                 selectedTerm === "all"
-                  ? "bg-white/95 text-indigo-700 shadow-[0_2px_8px_-2px_rgba(79,70,229,0.2),0_1px_2px_rgba(15,23,42,0.04)] dark:bg-[#232631] dark:text-white dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.08)]"
+                  ? "text-indigo-700 dark:text-white"
                   : "text-slate-600 hover:text-slate-900 dark:text-zinc-400 dark:hover:text-zinc-100"
               }`}
             >
@@ -490,6 +523,7 @@ export function FilterBar({
                   key={season}
                   type="button"
                   disabled={!supported}
+                  aria-pressed={active}
                   onClick={() => onTermChange(season)}
                   title={
                     supported
@@ -498,12 +532,12 @@ export function FilterBar({
                         : `Filter ${season} ${selectedYear}`
                       : `No ${season} term in ${selectedYear}`
                   }
-                  className={`flex-1 rounded-lg py-1.5 transition-all ${
+                  className={`relative z-10 flex h-full items-center justify-center rounded-lg transition-colors ${
                     !supported
                       ? "cursor-not-allowed text-slate-300 dark:text-zinc-700"
                       : active
-                      ? "bg-white/95 text-indigo-700 shadow-[0_2px_8px_-2px_rgba(79,70,229,0.2),0_1px_2px_rgba(15,23,42,0.04)] dark:bg-[#232631] dark:text-white dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.08)]"
-                      : "text-slate-600 hover:text-slate-900 dark:text-zinc-400 dark:hover:text-zinc-100"
+                      ? "cursor-pointer text-indigo-700 dark:text-white"
+                      : "cursor-pointer text-slate-600 hover:text-slate-900 dark:text-zinc-400 dark:hover:text-zinc-100"
                   }`}
                 >
                   {season}
@@ -545,7 +579,7 @@ export function FilterBar({
               <button
                 type="button"
                 onClick={onResetFilters}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-indigo-200/70 bg-white/75 px-2.5 py-1.5 font-semibold text-indigo-700 shadow-xs backdrop-blur-md transition-colors hover:bg-white dark:border-white/[0.12] dark:bg-[#1E202A] dark:text-zinc-200 dark:shadow-none dark:hover:border-white/[0.2] dark:hover:bg-[#252834] dark:hover:text-white"
+                className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-indigo-200/70 bg-white/85 px-2.5 py-1.5 font-semibold text-indigo-700 shadow-xs transition-colors hover:bg-white dark:border-white/[0.12] dark:bg-[#1E202A] dark:text-zinc-200 dark:shadow-none dark:hover:border-white/[0.2] dark:hover:bg-[#252834] dark:hover:text-white"
               >
               <RotateCcw className="h-3.5 w-3.5" />
               Reset filters

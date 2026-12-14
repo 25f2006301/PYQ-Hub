@@ -80,11 +80,11 @@ export function SavedView({
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-white/85 bg-white/62 p-4 shadow-[inset_0_1px_0_rgba(255,255,255,0.94),0_12px_30px_-14px_rgba(79,70,229,0.16)] backdrop-blur-xl backdrop-saturate-150 dark:border-white/[0.08] dark:bg-[#14161D] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.06),0_14px_34px_-16px_rgba(0,0,0,0.7)]">
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-white/90 bg-white/78 p-4 shadow-[inset_0_1px_0_rgba(255,255,255,0.95),0_10px_28px_-14px_rgba(79,70,229,0.14)] dark:border-white/[0.08] dark:bg-[#14161D]/94 dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.06),0_12px_28px_-16px_rgba(0,0,0,0.65)]">
         <div
           role="tablist"
           aria-label="Saved papers view"
-          className="flex rounded-xl border border-white/75 bg-slate-900/[0.045] p-1 text-xs font-medium backdrop-blur-md dark:border-white/[0.09] dark:bg-[#0D0E13]"
+          className="flex rounded-xl border border-white/75 bg-slate-900/[0.045] p-1 text-xs font-medium dark:border-white/[0.09] dark:bg-[#0D0E13]"
         >
           <button
             type="button"
@@ -135,8 +135,8 @@ export function SavedView({
       </div>
 
       {items.length === 0 ? (
-        <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-indigo-200/85 bg-white/55 px-6 py-14 text-center shadow-[inset_0_1px_0_rgba(255,255,255,0.9)] backdrop-blur-xl dark:border-white/[0.12] dark:bg-[#14161D] dark:shadow-none">
-          <div className="flex h-12 w-12 items-center justify-center rounded-2xl border border-indigo-200/70 bg-white/75 text-indigo-600 shadow-xs backdrop-blur-md dark:border-white/[0.1] dark:bg-[#1E202A] dark:text-[#A5B4FC] dark:shadow-none">
+        <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-indigo-200/85 bg-white/76 px-6 py-14 text-center shadow-[inset_0_1px_0_rgba(255,255,255,0.9)] dark:border-white/[0.12] dark:bg-[#14161D] dark:shadow-none">
+          <div className="flex h-12 w-12 items-center justify-center rounded-2xl border border-indigo-200/70 bg-white/90 text-indigo-600 shadow-xs dark:border-white/[0.1] dark:bg-[#1E202A] dark:text-[#A5B4FC] dark:shadow-none">
             {activeTab === "bookmarks" ? (
               <Bookmark className="h-5 w-5" />
             ) : (
@@ -167,7 +167,7 @@ export function SavedView({
             return (
               <div
                 key={item.key}
-                className="flex items-center justify-between gap-3 rounded-2xl border border-white/85 bg-white/62 p-4 shadow-[inset_0_1px_0_rgba(255,255,255,0.94),0_12px_30px_-14px_rgba(79,70,229,0.16)] backdrop-blur-xl backdrop-saturate-150 transition-all hover:border-white hover:bg-white/78 dark:border-white/[0.08] dark:bg-[#14161D] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.06),0_14px_34px_-16px_rgba(0,0,0,0.7)] dark:hover:border-white/[0.16] dark:hover:bg-[#171922]"
+                className="flex items-center justify-between gap-3 rounded-2xl border border-white/90 bg-white/78 p-4 shadow-[inset_0_1px_0_rgba(255,255,255,0.95),0_10px_28px_-14px_rgba(79,70,229,0.14)] transition-colors hover:border-white hover:bg-white/92 dark:border-white/[0.08] dark:bg-[#14161D]/94 dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.06),0_12px_28px_-16px_rgba(0,0,0,0.65)] dark:hover:border-white/[0.16] dark:hover:bg-[#171922]"
               >
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-xs text-slate-500 dark:text-zinc-400">

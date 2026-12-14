@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { memo, useMemo } from "react";
 import { motion } from "motion/react";
 import { ArrowRight, Calendar, CheckCircle2, Clock } from "lucide-react";
 import {
@@ -21,7 +21,10 @@ interface PapersTableProps {
   onSelectSubject: (courseCode: string) => void;
 }
 
-export function PapersTable({
+const ROW_BASE_CLASS =
+  "group/row rounded-2xl border border-white/90 bg-white/78 p-4 shadow-[inset_0_1px_0_rgba(255,255,255,0.95),0_10px_28px_-16px_rgba(79,70,229,0.14),0_2px_6px_-2px_rgba(15,23,42,0.04)] transition-colors duration-150 [contain:layout_style] hover:border-white hover:bg-white/90 dark:border-white/[0.08] dark:bg-[#14161D]/94 dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.06),0_12px_28px_-16px_rgba(0,0,0,0.65)] dark:hover:border-white/[0.15] dark:hover:bg-[#161820] sm:px-5 sm:py-4";
+
+export const PapersTable = memo(function PapersTable({
   records,
   selectedExam,
   bookmarks,
@@ -48,10 +51,15 @@ export function PapersTable({
 
   return (
     <div className="space-y-6">
-      {termGroups.map((group) => {
+      {termGroups.map((group, groupIndex) => {
         const groupTerm = TERM_MAP[group.termId];
         return (
-          <div key={group.termId} className="space-y-2.5">
+          <div
+            key={group.termId}
+            className={`space-y-2.5 ${
+              groupIndex > 0 ? "[content-visibility:auto] [contain-intrinsic-size:auto_900px]" : ""
+            }`}
+          >
             {showGroupHeaders && (
               <div className="flex items-center justify-between gap-3 px-1 pt-1">
                 <div className="flex items-center gap-2.5">
@@ -108,106 +116,121 @@ export function PapersTable({
                     ? "grid-cols-2 lg:grid-cols-3 xl:grid-cols-5"
                     : "grid-cols-2 xl:grid-cols-4";
 
+                const rowContent = (
+                  <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:gap-6">
+                    {/* Left Info Block */}
+                    <div className="flex shrink-0 flex-col justify-between gap-2 lg:w-[235px] xl:w-[265px]">
+                      <button
+                        type="button"
+                        onClick={() => onSelectSubject(course.code)}
+                        className="group/subj cursor-pointer text-left focus:outline-none"
+                      >
+                        <div className="flex items-start gap-1.5">
+                          <h3 className="font-display text-[15px] font-bold leading-snug text-slate-900 transition-colors group-hover/subj:text-indigo-600 dark:text-white dark:group-hover/subj:text-indigo-300">
+                            {course.name}
+                          </h3>
+                          <ArrowRight className="mt-1 h-3.5 w-3.5 shrink-0 text-indigo-500 opacity-0 transition-all duration-150 group-hover/subj:translate-x-0.5 group-hover/subj:opacity-100 dark:text-indigo-300" />
+                        </div>
+                      </button>
+
+                      <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-slate-500 dark:text-zinc-400">
+                        <span
+                          className={`font-mono text-[11.5px] font-semibold ${
+                            isDS
+                              ? "text-indigo-600 dark:text-indigo-300"
+                              : "text-teal-600 dark:text-teal-300"
+                          }`}
+                        >
+                          {course.code}
+                        </span>
+                        <span aria-hidden="true" className="text-slate-300 dark:text-zinc-600">
+                          ·
+                        </span>
+                        <span>{course.track}</span>
+                      </div>
+
+                      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 pt-0.5 text-xs">
+                        <span className="inline-flex items-center gap-1.5 font-semibold text-slate-700 tabular-nums dark:text-zinc-200">
+                          <Calendar className="h-3.5 w-3.5 text-slate-400 dark:text-zinc-400" />
+                          <span>{term.label}</span>
+                          <span className="font-mono text-[11px] font-normal text-slate-400 dark:text-zinc-500">
+                            {term.termCode}
+                          </span>
+                        </span>
+
+                        {term.isUpcoming ? (
+                          <span className="text-[11px] font-medium text-indigo-600/90 dark:text-indigo-300">
+                            Updating
+                          </span>
+                        ) : availableCount > 0 ? (
+                          <span
+                            className={`inline-flex items-center gap-1 font-mono text-[11px] tabular-nums ${
+                              allPracticed
+                                ? "font-semibold text-emerald-600 dark:text-emerald-400"
+                                : "text-slate-400 dark:text-zinc-400"
+                            }`}
+                          >
+                            {allPracticed && <CheckCircle2 className="h-3 w-3" />}
+                            {solvedCount}/{availableCount} done
+                          </span>
+                        ) : null}
+                      </div>
+                    </div>
+
+                    {/* Subtle divider on desktop */}
+                    <div className="hidden h-14 w-px shrink-0 bg-slate-900/[0.07] lg:block dark:bg-white/[0.08]" />
+
+                    {/* Right Exam Tiles Grid */}
+                    <div className={`grid flex-1 gap-2.5 ${gridColsClass}`}>
+                      {visibleSlots.map((slot) => {
+                        const entry =
+                          record.papers[slot] ?? {
+                            status: "no_exam" as const,
+                            label: slot === "q3" ? "No Quiz 3" : "Not applicable",
+                          };
+                        const paperKey = makePaperKey(record.id, slot);
+                        return (
+                          <PaperSlotCell
+                            key={slot}
+                            recordId={record.id}
+                            slot={slot}
+                            paper={entry}
+                            isBookmarked={bookmarks.has(paperKey)}
+                            isSolved={solved.has(paperKey)}
+                            onToggleBookmark={onToggleBookmark}
+                            onToggleSolved={onToggleSolved}
+                            variant="row"
+                          />
+                        );
+                      })}
+                    </div>
+                  </div>
+                );
+
+                if (groupIndex > 0 || index >= 12) {
+                  return (
+                    <section
+                      key={record.id}
+                      className={`${ROW_BASE_CLASS} [content-visibility:auto] [contain-intrinsic-size:auto_116px]`}
+                    >
+                      {rowContent}
+                    </section>
+                  );
+                }
+
                 return (
                   <motion.section
                     key={record.id}
                     initial={{ opacity: 0, y: 6 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{
-                      duration: 0.18,
-                      delay: Math.min(index * 0.015, 0.16),
+                      duration: 0.16,
+                      delay: Math.min(index * 0.014, 0.14),
                       ease: "easeOut",
                     }}
-                    className="group/row rounded-2xl border border-white/85 bg-white/62 p-4 shadow-[inset_0_1px_0_rgba(255,255,255,0.94),0_12px_32px_-16px_rgba(79,70,229,0.16),0_2px_6px_-2px_rgba(15,23,42,0.04)] backdrop-blur-xl backdrop-saturate-150 transition-all duration-200 hover:border-white hover:bg-white/75 hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.98),0_16px_38px_-14px_rgba(79,70,229,0.22)] dark:border-white/[0.08] dark:bg-[#14161D] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.06),0_14px_34px_-16px_rgba(0,0,0,0.7)] dark:hover:border-white/[0.15] dark:hover:bg-[#161820] dark:hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.08),0_18px_40px_-14px_rgba(0,0,0,0.8)] sm:px-5 sm:py-4"
+                    className={ROW_BASE_CLASS}
                   >
-                    <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:gap-6">
-                      {/* Left Info Block */}
-                      <div className="flex shrink-0 flex-col justify-between gap-2 lg:w-[235px] xl:w-[265px]">
-                        <button
-                          type="button"
-                          onClick={() => onSelectSubject(course.code)}
-                          className="group/subj text-left focus:outline-none"
-                        >
-                          <div className="flex items-start gap-1.5">
-                            <h3 className="font-display text-[15px] font-bold leading-snug text-slate-900 transition-colors group-hover/subj:text-indigo-600 dark:text-white dark:group-hover/subj:text-indigo-300">
-                              {course.name}
-                            </h3>
-                            <ArrowRight className="mt-1 h-3.5 w-3.5 shrink-0 text-indigo-500 opacity-0 transition-all duration-150 group-hover/subj:translate-x-0.5 group-hover/subj:opacity-100 dark:text-indigo-300" />
-                          </div>
-                        </button>
-
-                        <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-slate-500 dark:text-zinc-400">
-                          <span
-                            className={`font-mono text-[11.5px] font-semibold ${
-                              isDS
-                                ? "text-indigo-600 dark:text-indigo-300"
-                                : "text-teal-600 dark:text-teal-300"
-                            }`}
-                          >
-                            {course.code}
-                          </span>
-                          <span aria-hidden="true" className="text-slate-300 dark:text-zinc-600">
-                            ·
-                          </span>
-                          <span>{course.track}</span>
-                        </div>
-
-                        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 pt-0.5 text-xs">
-                          <span className="inline-flex items-center gap-1.5 font-semibold text-slate-700 tabular-nums dark:text-zinc-200">
-                            <Calendar className="h-3.5 w-3.5 text-slate-400 dark:text-zinc-400" />
-                            <span>{term.label}</span>
-                            <span className="font-mono text-[11px] font-normal text-slate-400 dark:text-zinc-500">
-                              {term.termCode}
-                            </span>
-                          </span>
-
-                          {term.isUpcoming ? (
-                            <span className="text-[11px] font-medium text-indigo-600/90 dark:text-indigo-300">
-                              Updating
-                            </span>
-                          ) : availableCount > 0 ? (
-                            <span
-                              className={`inline-flex items-center gap-1 font-mono text-[11px] tabular-nums ${
-                                allPracticed
-                                  ? "font-semibold text-emerald-600 dark:text-emerald-400"
-                                  : "text-slate-400 dark:text-zinc-400"
-                              }`}
-                            >
-                              {allPracticed && <CheckCircle2 className="h-3 w-3" />}
-                              {solvedCount}/{availableCount} done
-                            </span>
-                          ) : null}
-                        </div>
-                      </div>
-
-                      {/* Subtle divider on desktop */}
-                      <div className="hidden h-14 w-px shrink-0 bg-slate-900/[0.07] lg:block dark:bg-white/[0.08]" />
-
-                      {/* Right Exam Tiles Grid */}
-                      <div className={`grid flex-1 gap-2.5 ${gridColsClass}`}>
-                        {visibleSlots.map((slot) => {
-                          const entry =
-                            record.papers[slot] ?? {
-                              status: "no_exam" as const,
-                              label: slot === "q3" ? "No Quiz 3" : "Not applicable",
-                            };
-                          const paperKey = makePaperKey(record.id, slot);
-                          return (
-                            <PaperSlotCell
-                              key={slot}
-                              recordId={record.id}
-                              slot={slot}
-                              paper={entry}
-                              isBookmarked={bookmarks.has(paperKey)}
-                              isSolved={solved.has(paperKey)}
-                              onToggleBookmark={onToggleBookmark}
-                              onToggleSolved={onToggleSolved}
-                              variant="row"
-                            />
-                          );
-                        })}
-                      </div>
-                    </div>
+                    {rowContent}
                   </motion.section>
                 );
               })}
@@ -217,4 +240,4 @@ export function PapersTable({
       })}
     </div>
   );
-}
+});

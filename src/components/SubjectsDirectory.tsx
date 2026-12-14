@@ -76,10 +76,10 @@ export function SubjectsDirectory({ solved, onSelectSubject }: SubjectsDirectory
           <section key={section.track} className="space-y-3.5">
             <div className="flex items-center gap-3">
               <div
-                className={`flex h-9 w-9 items-center justify-center rounded-xl border backdrop-blur-md ${
+                className={`flex h-9 w-9 items-center justify-center rounded-xl border ${
                   isDS
-                    ? "border-indigo-200/70 bg-white/70 text-indigo-600 shadow-xs dark:border-white/[0.09] dark:bg-[#1A1C24] dark:text-[#A5B4FC] dark:shadow-none"
-                    : "border-teal-200/70 bg-white/70 text-teal-600 shadow-xs dark:border-white/[0.09] dark:bg-[#1A1C24] dark:text-[#5EEAD4] dark:shadow-none"
+                    ? "border-indigo-200/70 bg-white/85 text-indigo-600 shadow-xs dark:border-white/[0.09] dark:bg-[#1A1C24] dark:text-[#A5B4FC] dark:shadow-none"
+                    : "border-teal-200/70 bg-white/85 text-teal-600 shadow-xs dark:border-white/[0.09] dark:bg-[#1A1C24] dark:text-[#5EEAD4] dark:shadow-none"
                 }`}
               >
                 <TrackIcon className="h-4.5 w-4.5" />
@@ -108,10 +108,10 @@ export function SubjectsDirectory({ solved, onSelectSubject }: SubjectsDirectory
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ duration: 0.18, delay: idx * 0.025 }}
                     onClick={() => onSelectSubject(course.code)}
-                    className={`group flex flex-col justify-between rounded-2xl border border-white/85 bg-white/62 p-4 text-left shadow-[inset_0_1px_0_rgba(255,255,255,0.94),0_12px_30px_-14px_rgba(79,70,229,0.16),0_2px_6px_-2px_rgba(15,23,42,0.04)] backdrop-blur-xl backdrop-saturate-150 transition-all duration-200 hover:-translate-y-0.5 hover:bg-white/78 focus:outline-none focus:ring-2 dark:border-white/[0.08] dark:bg-[#14161D] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.06),0_14px_34px_-16px_rgba(0,0,0,0.7)] dark:hover:bg-[#171922] ${
+                    className={`group flex cursor-pointer flex-col justify-between rounded-2xl border border-white/90 bg-white/78 p-4 text-left shadow-[inset_0_1px_0_rgba(255,255,255,0.95),0_10px_26px_-14px_rgba(79,70,229,0.14),0_2px_6px_-2px_rgba(15,23,42,0.04)] transition-[transform,border-color,background-color] duration-150 [@media(hover:hover)]:hover:-translate-y-0.5 hover:bg-white/92 focus:outline-none focus:ring-2 dark:border-white/[0.08] dark:bg-[#14161D]/94 dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.06),0_12px_28px_-16px_rgba(0,0,0,0.65)] dark:hover:bg-[#171922] ${
                       isDS
-                        ? "hover:border-indigo-300/90 hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.98),0_16px_36px_-14px_rgba(79,70,229,0.24)] focus:ring-indigo-500/20 dark:hover:border-[#818CF8]/55 dark:hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.08),0_18px_38px_-14px_rgba(99,102,241,0.22)]"
-                        : "hover:border-teal-300/90 hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.98),0_16px_36px_-14px_rgba(13,148,136,0.22)] focus:ring-teal-500/20 dark:hover:border-[#2DD4BF]/55 dark:hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.08),0_18px_38px_-14px_rgba(45,212,191,0.2)]"
+                        ? "hover:border-indigo-300/90 focus:ring-indigo-500/20 dark:hover:border-[#818CF8]/55"
+                        : "hover:border-teal-300/90 focus:ring-teal-500/20 dark:hover:border-[#2DD4BF]/55"
                     }`}
                   >
                     <div>

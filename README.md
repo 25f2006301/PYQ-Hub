@@ -13,7 +13,7 @@
   <p>
     <img src="https://img.shields.io/badge/Terms-16%20(2021%E2%80%932026)-6366F1?style=flat-square" alt="16 Terms" />
     <img src="https://img.shields.io/badge/Courses-13%20Diploma-38BDF8?style=flat-square" alt="13 Courses" />
-    <img src="https://img.shields.io/badge/Papers-622%20PDFs-8B5CF6?style=flat-square" alt="622 PDFs" />
+    <img src="https://img.shields.io/badge/Papers-629%20PDFs-8B5CF6?style=flat-square" alt="629 PDFs" />
     <img src="https://img.shields.io/badge/Stack-React%2019%20%C2%B7%20Vite%20%C2%B7%20Tailwind%20v4-FB923C?style=flat-square" alt="Tech Stack" />
   </p>
 </div>
@@ -22,7 +22,7 @@
 
 ## Features
 
-- **16 Terms Compiled (Sep 2021 – Sep 2026)**: 622 direct Google Drive PDF links covering Quiz 1, Quiz 2, Quiz 3 (Sep 2021), and End-Term (Forenoon & Afternoon), with OPPE excluded and ongoing Sep 2026 slots marked `"To be added"`.
+- **16 Terms Compiled (Sep 2021 – Sep 2026)**: 629 direct Google Drive PDF links covering Quiz 1, Quiz 2, Quiz 3 (Sep 2021), and End-Term (Forenoon & Afternoon), with OPPE excluded and ongoing Sep 2026 slots marked `"To be added"`.
 - **Smart Landing View**: Opens directly on the latest completed term (`May 2026`), with one-click quick jumps to `All Terms`, `Sep 2026`, `May 2026`, `Jan 2026`, `Sep 2025`, `May 2025`, and `Jan 2025`.
 - **Fast Search & Cascading Filters**: Live subject/term autocomplete (`/` or `Ctrl/Cmd + K`), track toggle (`All Tracks`, `Data Science`, `Programming`), subject selector, year/season filters, and exam type filter.
 - **Cards & Rows Views**: Switch between responsive card grids and compact horizontal tables on desktop.

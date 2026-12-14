@@ -13,7 +13,7 @@ import {
   Users,
   X,
 } from "lucide-react";
-import { TERMS, YEARS } from "../data/pyqData";
+import { TERMS, TOTAL_AVAILABLE_PDFS, YEARS } from "../data/pyqData";
 import type { TermSeason } from "../data/pyqData";
 
 export type ActiveView = "papers" | "subjects" | "saved" | "community" | "contribute";
@@ -67,7 +67,7 @@ export function Sidebar({
   const navContent = (
     <div className="flex h-full flex-col">
       {/* Brand header — seamless with main top header (no dividing vertical border) */}
-      <div className="flex h-16 shrink-0 items-center justify-between border-b border-white/75 bg-white/52 shadow-[0_4px_24px_-12px_rgba(79,70,229,0.12)] backdrop-blur-2xl backdrop-saturate-150 dark:border-white/[0.08] dark:bg-[#0B0C10]/64 dark:shadow-none">
+      <div className="flex h-16 shrink-0 items-center justify-between border-b border-white/80 bg-white/84 shadow-[0_4px_20px_-12px_rgba(79,70,229,0.12)] dark:border-white/[0.08] dark:bg-[#0B0C10]/94 dark:shadow-none">
         <button
           type="button"
           onClick={() => {
@@ -101,7 +101,7 @@ export function Sidebar({
       </div>
 
       {/* Sidebar body + footer below the top bar */}
-      <div className="flex min-h-0 flex-1 flex-col bg-white/58 backdrop-blur-2xl backdrop-saturate-150 lg:border-r lg:border-white/75 lg:shadow-[1px_0_24px_-12px_rgba(79,70,229,0.12)] dark:bg-[#101116]/72 dark:lg:border-white/[0.08] dark:lg:shadow-none">
+      <div className="flex min-h-0 flex-1 flex-col bg-white/84 lg:border-r lg:border-white/80 lg:shadow-[1px_0_24px_-12px_rgba(79,70,229,0.12)] dark:bg-[#101116]/94 dark:lg:border-white/[0.08] dark:lg:shadow-none">
         {/* Scrollable navigation body */}
         <div className="flex-1 overflow-y-auto px-3 py-4">
         <div className="space-y-1">
@@ -125,7 +125,7 @@ export function Sidebar({
               All Papers
             </span>
             <span className="font-mono text-xs text-slate-400 tabular-nums dark:text-zinc-400">
-              622
+              {TOTAL_AVAILABLE_PDFS}
             </span>
           </button>
 
@@ -327,7 +327,7 @@ export function Sidebar({
 
         {/* Footer Foundation Level PYQs notice (no external redirect) */}
         <div className="shrink-0 border-t border-white/75 p-3.5 dark:border-white/[0.08]">
-          <div className="flex items-center justify-between rounded-xl border border-dashed border-indigo-200/80 bg-white/45 px-3.5 py-2.5 text-xs font-medium text-slate-600 backdrop-blur-md dark:border-white/[0.12] dark:bg-[#161820] dark:text-zinc-400">
+          <div className="flex items-center justify-between rounded-xl border border-dashed border-indigo-200/80 bg-white/70 px-3.5 py-2.5 text-xs font-medium text-slate-600 dark:border-white/[0.12] dark:bg-[#161820] dark:text-zinc-400">
             <div>
               <div className="font-semibold text-slate-800 dark:text-zinc-100">
                 Foundation Level PYQs
@@ -358,7 +358,7 @@ export function Sidebar({
               exit={{ opacity: 0 }}
               transition={{ duration: 0.18 }}
               onClick={onCloseMobile}
-              className="fixed inset-0 bg-slate-950/45 backdrop-blur-[2px]"
+              className="fixed inset-0 bg-slate-950/50"
             />
             <motion.div
               initial={{ x: "-100%" }}

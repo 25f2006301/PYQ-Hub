@@ -321,8 +321,9 @@ export const PYQ_RECORDS: PyqRecord[] = [
         "url": "https://drive.google.com/file/d/1k02mKWJsViSTQVAJ2OBsV4lbOopT2p3m/view?usp=sharing"
       },
       "q2": {
-        "status": "to_be_added",
-        "label": "To be added"
+        "status": "available",
+        "label": "MLF.pdf",
+        "url": "https://drive.google.com/file/d/1ll38JpZGvNFEIhuyMJDliSvF6ejJK_p5/view?usp=drive_link"
       },
       "fn": {
         "status": "to_be_added",
@@ -347,8 +348,9 @@ export const PYQ_RECORDS: PyqRecord[] = [
         "url": "https://drive.google.com/file/d/1NCgD-suieEyQybbiLa4vtFnc1D7Pl1Hw/view?usp=sharing"
       },
       "q2": {
-        "status": "to_be_added",
-        "label": "To be added"
+        "status": "available",
+        "label": "MLT.pdf",
+        "url": "https://drive.google.com/file/d/1a6pPAbZ-jSr73ClK38wmkZINGpllLHsy/view?usp=drive_link"
       },
       "fn": {
         "status": "to_be_added",
@@ -372,8 +374,8 @@ export const PYQ_RECORDS: PyqRecord[] = [
         "label": "No Quiz 1"
       },
       "q2": {
-        "status": "to_be_added",
-        "label": "To be added"
+        "status": "no_exam",
+        "label": "No Quiz 2"
       },
       "fn": {
         "status": "to_be_added",
@@ -398,8 +400,9 @@ export const PYQ_RECORDS: PyqRecord[] = [
         "url": "https://drive.google.com/file/d/1Fsqa2o0l4KhpFhr19XlSDQS6zrLvg8_i/view?usp=sharing"
       },
       "q2": {
-        "status": "to_be_added",
-        "label": "To be added"
+        "status": "available",
+        "label": "BDM.pdf",
+        "url": "https://drive.google.com/file/d/1pY8PkAzMiUFy9TOi10zljXp_uVwmsXnc/view?usp=drive_link"
       },
       "fn": {
         "status": "to_be_added",
@@ -448,8 +451,8 @@ export const PYQ_RECORDS: PyqRecord[] = [
         "label": "No Quiz 1"
       },
       "q2": {
-        "status": "to_be_added",
-        "label": "To be added"
+        "status": "no_exam",
+        "label": "No Quiz 2"
       },
       "fn": {
         "status": "to_be_added",
@@ -500,8 +503,9 @@ export const PYQ_RECORDS: PyqRecord[] = [
         "url": "https://drive.google.com/file/d/1wZbTAdkZOM9DunPtG0XcW94-sLGF-inb/view?usp=sharing"
       },
       "q2": {
-        "status": "to_be_added",
-        "label": "To be added"
+        "status": "available",
+        "label": "DBMS.pdf",
+        "url": "https://drive.google.com/file/d/1Intq5cYdVHBdkTSmnuSAGDPfYn2zL5md/view?usp=drive_link"
       },
       "fn": {
         "status": "to_be_added",
@@ -526,8 +530,9 @@ export const PYQ_RECORDS: PyqRecord[] = [
         "url": "https://drive.google.com/file/d/1s43xAspgxbImJXRep5b6oxLOMNQp-Jy5/view?usp=sharing"
       },
       "q2": {
-        "status": "to_be_added",
-        "label": "To be added"
+        "status": "available",
+        "label": "PDSA.pdf",
+        "url": "https://drive.google.com/file/d/1cO3ToywIbhSqrcVE4egM5_vF56z_Eivd/view?usp=sharing"
       },
       "fn": {
         "status": "to_be_added",
@@ -552,8 +557,9 @@ export const PYQ_RECORDS: PyqRecord[] = [
         "url": "https://drive.google.com/file/d/1WnDKrbJtLBu-DLqwfqpHOI3YHRvEYFOp/view?usp=sharing"
       },
       "q2": {
-        "status": "to_be_added",
-        "label": "To be added"
+        "status": "available",
+        "label": "AppDev1.pdf",
+        "url": "https://drive.google.com/file/d/1VQClvCeqbsP-O3r3qfRe-NWBKKkvpd4F/view?usp=drive_link"
       },
       "fn": {
         "status": "to_be_added",
@@ -578,8 +584,9 @@ export const PYQ_RECORDS: PyqRecord[] = [
         "url": "https://drive.google.com/file/d/1w6CXGYttCEiJtAjytUB-L_dtNZ1Z76FI/view?usp=sharing"
       },
       "q2": {
-        "status": "to_be_added",
-        "label": "To be added"
+        "status": "available",
+        "label": "Java.pdf",
+        "url": "https://drive.google.com/file/d/1IDl7__brkH8UiT0mRqbPpsY-_fcdvhc-/view?usp=drive_link"
       },
       "fn": {
         "status": "to_be_added",
@@ -630,8 +637,8 @@ export const PYQ_RECORDS: PyqRecord[] = [
         "url": "https://drive.google.com/file/d/1JJJyE8WrtmNJPlIeNBP5KfJu0u69qCWx/view?usp=sharing"
       },
       "q2": {
-        "status": "to_be_added",
-        "label": "To be added"
+        "status": "no_exam",
+        "label": "No Quiz 2"
       },
       "fn": {
         "status": "to_be_added",
@@ -6183,3 +6190,14 @@ export const PYQ_RECORDS: PyqRecord[] = [
     }
   }
 ];
+
+export const TOTAL_AVAILABLE_PDFS: number = PYQ_RECORDS.reduce((total, record) => {
+  const slots: ExamSlotKey[] = ["q1", "q2", "q3", "fn", "an"];
+  for (const slot of slots) {
+    if (record.papers[slot]?.status === "available") {
+      total += 1;
+    }
+  }
+  return total;
+}, 0);
+

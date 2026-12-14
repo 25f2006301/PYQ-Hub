@@ -16,16 +16,30 @@
   h1, h2, h3, h4 {
     font-family: var(--font-display);
   }
+
+  button, a {
+    touch-action: manipulation;
+  }
 }
 
 .tabular-nums {
   font-variant-numeric: tabular-nums;
 }
 
-/* Soft luminous ambient mesh backdrop for Light (frosted glass) & Dark modes */
+/* GPU-composited ambient mesh backdrop (avoids background-attachment:fixed scroll repaints) */
 .bg-ambient-canvas {
+  position: relative;
+  isolation: isolate;
   background-color: #F4F5FA;
-  background-attachment: fixed;
+}
+
+.bg-ambient-canvas::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  transform: translateZ(0);
   background-image:
     radial-gradient(ellipse 62% 48% at 6% 4%, rgba(99, 102, 241, 0.16), transparent 62%),
     radial-gradient(ellipse 56% 44% at 94% 6%, rgba(56, 189, 248, 0.16), transparent 60%),
@@ -35,7 +49,9 @@
 
 .dark .bg-ambient-canvas {
   background-color: #0B0C10;
-  background-attachment: fixed;
+}
+
+.dark .bg-ambient-canvas::before {
   background-image:
     radial-gradient(ellipse 54% 42% at 12% 4%, rgba(99, 102, 241, 0.26), transparent 60%),
     radial-gradient(ellipse 52% 40% at 94% 4%, rgba(56, 189, 248, 0.24), transparent 58%),
@@ -103,4 +119,49 @@ html.theme-transitioning *::after {
     color 420ms cubic-bezier(0.65, 0, 0.35, 1),
     border-color 480ms cubic-bezier(0.65, 0, 0.35, 1),
     box-shadow 480ms cubic-bezier(0.65, 0, 0.35, 1) !important;
+}
+
+/* Smooth GPU-composited announcement ticker */
+@keyframes pyq-ticker-scroll {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.pyq-ticker-mask {
+  mask-image: linear-gradient(
+    to right,
+    transparent 0%,
+    #000 28px,
+    #000 calc(100% - 28px),
+    transparent 100%
+  );
+  -webkit-mask-image: linear-gradient(
+    to right,
+    transparent 0%,
+    #000 28px,
+    #000 calc(100% - 28px),
+    transparent 100%
+  );
+}
+
+.pyq-ticker-track {
+  display: flex;
+  width: max-content;
+  will-change: transform;
+  animation: pyq-ticker-scroll 30s linear infinite;
+}
+
+.pyq-ticker-wrap:hover .pyq-ticker-track,
+.pyq-ticker-wrap:focus-within .pyq-ticker-track {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pyq-ticker-track {
+    animation: none;
+  }
 }
